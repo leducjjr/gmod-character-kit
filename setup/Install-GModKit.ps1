@@ -314,7 +314,7 @@ function Install-BlenderParts {
         return
     }
 
-    if (-not (Confirm-Step 'Install MPFB, Blender Source Tools, the GMod Character Builder and the clothing packs into Blender?')) {
+    if (-not (Confirm-Step 'Set up the Blender add-ons and clothing packs? (Installs what is missing, updates an older builder, skips the rest)')) {
         Add-Result 'Blender add-ons' 'SKIPPED' ''; return
     }
     while (Get-Process -Name blender -ErrorAction SilentlyContinue) {
@@ -330,8 +330,10 @@ function Install-BlenderParts {
     }
 
     $packs = @()
-    $assets = Get-AssetPack
-    if ($assets) { $packs += $assets } else { Add-Result 'MakeHuman clothes and skins' 'BY HAND' 'Skipped or could not be downloaded. See part 2 of START HERE.html' }
+    $library = Join-Path $env:APPDATA ('Blender Foundation/Blender/{0}.{1}/extensions/.user/*/mpfb/data/packs/makehuman_system_assets.json' -f $blender.Version.Major, $blender.Version.Minor)
+    $assets = $null
+    if (Test-Path -Path $library) { Add-Result 'MakeHuman clothes and skins' 'READY' 'already in the MPFB library' }
+    elseif ($assets = Get-AssetPack) { $packs += $assets } else { Add-Result 'MakeHuman clothes and skins' 'BY HAND' 'Skipped or could not be downloaded. See part 2 of START HERE.html' }
     $own = Join-Path $Setup 'xmodels_freak_pack.zip'
     if (Test-Path -LiteralPath $own) { $packs += $own } else { Add-Result 'xmodels clothes' 'BY HAND' 'xmodels_freak_pack.zip is not in the setup folder' }
 
