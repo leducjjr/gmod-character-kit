@@ -81,6 +81,18 @@ function Install-Package($Id, $Version) {
     return $LASTEXITCODE -eq 0
 }
 
+function Find-ClaudeDesktop {
+    # winget does not always list a Claude Desktop that was installed from the website, so look in Windows too
+    if (Get-Command Get-StartApps -ErrorAction SilentlyContinue) {
+        if (Get-StartApps -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'Claude' }) { return $true }
+    }
+    if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
+        if (Get-AppxPackage -Name '*Claude*' -ErrorAction SilentlyContinue) { return $true }
+    }
+    if ($env:LOCALAPPDATA -and (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'AnthropicClaude'))) { return $true }
+    return $false
+}
+
 function Get-SteamFolders {
     $roots = @()
     foreach ($key in 'HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam') {
@@ -130,6 +142,22 @@ function Find-Blender {
         if ($version -and (-not $best -or $version -gt $best.Version)) { $best = [pscustomobject]@{ Path = $exe; Version = $version } }
     }
     return $best
+}
+
+function Read-Version($Text) {
+    if ("$Text" -match '(?m)^version\s*=\s*"([\d.]+)"') { return [version]$Matches[1] }
+    return $null
+}
+
+function Get-KitBuilderVersion {
+    try {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $Setup 'gmod_character_builder.zip'))
+        try {
+            $reader = New-Object IO.StreamReader($zip.GetEntry('blender_manifest.toml').Open())
+            return Read-Version $reader.ReadToEnd()
+        } finally { $zip.Dispose() }
+    } catch { return $null }
 }
 
 function Test-Zip($Path) {
@@ -193,20 +221,22 @@ function Install-Programs {
         @{ Name = 'Steam'; Id = 'Valve.Steam'; Page = 'https://store.steampowered.com/about/'; Why = 'needed for Garry''s Mod' }
         @{ Name = 'Blender'; Id = 'BlenderFoundation.Blender'; Page = 'https://www.blender.org/download/'; Why = 'needed'; Version = $TestedBlender }
         @{ Name = 'Claude Desktop'; Id = 'Anthropic.Claude'; Page = 'https://claude.ai/download'; Why = 'only needed for help from Claude; accounts are 18+' }
-        @{ Name = 'Crowbar'; Id = 'ZeqMacaw.Crowbar'; Page = 'https://github.com/ZeqMacaw/Crowbar/releases'; Why = 'optional; the builder compiles without it' }
+        @{ Name = 'Crowbar'; Id = 'ZeqMacaw.Crowbar'; Page = 'https://github.com/ZeqMacaw/Crowbar/releases'; Why = 'the builder compiles without it'; Optional = $true }
     )
     foreach ($app in $list) {
         $have = switch ($app.Name) {
             'Steam' { [bool](Get-SteamFolders | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'steam.exe') }) }
             'Blender' { [bool](Find-Blender) }
+            'Claude Desktop' { Find-ClaudeDesktop }
             default { $false }
         }
         if (-not $have) { $have = Test-Package $app.Id }
         if ($have) { Add-Result $app.Name 'READY' ''; continue }
-        if ($CheckOnly) { Add-Result $app.Name 'MISSING' $app.Why; continue }
+        if ($CheckOnly) { Add-Result $app.Name $(if ($app.Optional) { 'OPTIONAL' } else { 'MISSING' }) $app.Why; continue }
         if (-not (Test-Winget)) { Add-Result $app.Name 'BY HAND' $app.Page; continue }
         if (-not (Confirm-Step "Install $($app.Name)? ($($app.Why))")) { Add-Result $app.Name 'SKIPPED' $app.Why; continue }
         if (Install-Package $app.Id $app.Version) { Add-Result $app.Name 'READY' 'installed' }
+        elseif ($app.Optional) { Add-Result $app.Name 'OPTIONAL' "winget could not install it. If you want it: $($app.Page)" }
         else { Add-Result $app.Name 'BY HAND' "winget could not install it. Get it from $($app.Page)" }
     }
 
@@ -254,7 +284,19 @@ function Install-BlenderParts {
             @('Blender Source Tools', 'scripts/addons/io_scene_valvesource'),
             @('GMod Character Builder', 'extensions/user_default/gmod_character_builder'))
         foreach ($part in $parts) {
-            if (Test-Path -LiteralPath (Join-Path $base $part[1])) { Add-Result $part[0] 'READY' '' } else { Add-Result $part[0] 'MISSING' '' }
+            $folder = Join-Path $base $part[1]
+            if (-not (Test-Path -LiteralPath $folder)) { Add-Result $part[0] 'MISSING' ''; continue }
+            $note = ''
+            $manifest = Join-Path $folder 'blender_manifest.toml'
+            if (Test-Path -LiteralPath $manifest) {
+                $mine = Read-Version (Get-Content -LiteralPath $manifest -Raw)
+                if ($mine) { $note = "version $mine" }
+                if ($part[0] -eq 'GMod Character Builder') {
+                    $new = Get-KitBuilderVersion
+                    if ($mine -and $new -and $new -gt $mine) { $note += ". This kit has $new; RUN SETUP.cmd updates it" }
+                }
+            }
+            Add-Result $part[0] 'READY' $note
         }
         $mcp = Get-ChildItem -Path (Join-Path $base 'extensions/*/mcp/blender_manifest.toml') -ErrorAction SilentlyContinue
         if ($mcp) { Add-Result 'Blender add-on for Claude (MCP)' 'READY' '' }

@@ -78,6 +78,7 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - The character's **Name**, not the file name, decides the output folder and what gets replaced in the game.
 - A character file from another PC remembers that PC's folders. The builder looks for the same item in the local MPFB folder.
 - Install add-on updates over the old version, then restart Blender. Otherwise parts of the old code stay loaded.
+- `winget list` does not always know about programs installed another way. It missed a Claude Desktop that was in use, so the setup script checks the Start menu and installed apps too.
 - Garry's Mod must be closed while installing, and restarted to notice new models.
 
 ## 8. Rights and licenses
