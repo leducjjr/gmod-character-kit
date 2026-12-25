@@ -11,6 +11,7 @@ Make a person in Blender with sliders, dress them, and click one button to put t
 | You are ... | Read |
 |---|---|
 | Setting up a PC to make characters | **[The setup guide](https://leducjjr.github.io/gmod-character-kit/)** (opens as a normal web page) |
+| Wondering what you can ask Claude for | [Real chats: how Freak and the dragon were made](https://leducjjr.github.io/gmod-character-kit/START%20HERE.html#chats) |
 | A developer or an AI assistant | [`AGENTS.md`](AGENTS.md), then [`docs/LESSONS.md`](docs/LESSONS.md) |
 | Looking for a prompt for Claude | [`docs/CLAUDE_PROMPT.txt`](docs/CLAUDE_PROMPT.txt) |
 
@@ -21,7 +22,7 @@ Nothing is wrong with the file. It is the same guide as [the web page](https://l
 - **To read it online:** use [the web page](https://leducjjr.github.io/gmod-character-kit/).
 - **To keep a copy:** click **Download raw file**, the small arrow pointing down into a tray at the top right of the code. Then double-click the downloaded file, and it opens in your browser.
 
-The guide is text, three pictures and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
+The guide is text, five pictures and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
 
 ## Quick setup on Windows
 
