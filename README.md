@@ -8,21 +8,18 @@ Make a person in Blender with sliders, dress them, and click one button to put t
 
 | You are ... | Read |
 |---|---|
-| Setting up a PC to make characters | [`docs/START HERE.html`](docs/START%20HERE.html) (download it first; see below) |
+| Setting up a PC to make characters | **[The setup guide](https://leducjjr.github.io/gmod-character-kit/)** (opens as a normal web page) |
 | A developer or an AI assistant | [`AGENTS.md`](AGENTS.md), then [`docs/LESSONS.md`](docs/LESSONS.md) |
 | Looking for a prompt for Claude | [`docs/CLAUDE_PROMPT.txt`](docs/CLAUDE_PROMPT.txt) |
 
-### Why does the guide look like a page of code?
+### If you open `docs/START HERE.html` here and see code
 
-`START HERE.html` is a normal web page. GitHub shows the code behind web pages instead of the page itself, for every project, so clicking the link looks like gibberish. That is expected, and it doesn't mean anything is wrong with the file.
+Nothing is wrong with the file. It is the same guide as [the web page](https://leducjjr.github.io/gmod-character-kit/), but GitHub shows the code behind web pages instead of the page itself. It does this for every project.
 
-To read the guide:
+- **To read it online:** use [the web page](https://leducjjr.github.io/gmod-character-kit/).
+- **To keep a copy:** click **Download raw file**, the small arrow pointing down into a tray at the top right of the code. Then double-click the downloaded file, and it opens in your browser.
 
-1. Click the link above.
-2. Click the **Download raw file** button, the small arrow pointing down into a tray, at the top right of the code.
-3. Double-click the downloaded file. It opens in your browser like any other page.
-
-If you'd rather check it first, everything in it is visible right there on GitHub. It is text, one picture and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
+The guide is text, one picture and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
 
 ## Quick setup on Windows
 
@@ -45,7 +42,7 @@ If you'd rather check it first, everything in it is visible right there on GitHu
 
 Blender 5.3.1, MPFB 2.0.18, Blender Source Tools 3.4.3, Garry's Mod (December 2026), Windows 11. Other versions may work, but we have not tried them.
 
-The setup script has checked and updated a Windows 11 PC that already had most of this installed. It has not been tried on a brand-new PC yet, so the steps that download and install programs may need a hand. `docs/START HERE.html` has the manual steps.
+The setup script has checked and updated a Windows 11 PC that already had most of this installed. It has not been tried on a brand-new PC yet, so the steps that download and install programs may need a hand. [The guide](https://leducjjr.github.io/gmod-character-kit/#setup) has the manual steps.
 
 ## Licenses
 
