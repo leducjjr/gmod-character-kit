@@ -33,6 +33,8 @@ Make a person in Blender with sliders, dress them, and click one button to put t
 
 Blender 5.3.1, MPFB 2.0.18, Blender Source Tools 3.4.3, Garry's Mod (December 2026), Windows 11. Other versions may work, but we have not tried them.
 
+The setup script has checked and updated a Windows 11 PC that already had most of this installed. It has not been tried on a brand-new PC yet, so the steps that download and install programs may need a hand. `docs/START HERE.html` has the manual steps.
+
 ## Licenses
 
 Code: GPL-3.0-or-later. Characters and clothes: CC0. Details and credits: [`LICENSES.md`](LICENSES.md).
