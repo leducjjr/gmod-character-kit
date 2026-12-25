@@ -42,7 +42,7 @@ The guide is text, one picture and a short script at the bottom that remembers y
 
 Blender 5.3.1, MPFB 2.0.18, Blender Source Tools 3.4.3, Garry's Mod (December 2026), Windows 11. Other versions may work, but we have not tried them.
 
-The setup script has checked and updated a Windows 11 PC that already had most of this installed. It has not been tried on a brand-new PC yet, so the steps that download and install programs may need a hand. [The guide](https://leducjjr.github.io/gmod-character-kit/#setup) has the manual steps.
+The setup script has checked and updated a Windows 11 PC that already had most of this installed. It has not been tried on a brand-new PC yet, so the steps that download and install programs may need a hand. [The guide](https://leducjjr.github.io/gmod-character-kit/START%20HERE.html#setup) has the manual steps.
 
 ## Licenses
 
