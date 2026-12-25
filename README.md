@@ -26,7 +26,7 @@ The guide is text, three pictures and a short script at the bottom that remember
 ## Quick setup on Windows
 
 1. Download this repository as a zip (**Code > Download ZIP**) and extract it.
-2. From **Releases**, download `xmodels_freak_pack.zip` into the `setup` folder. For the starter characters, put the `.blend` files in a new folder named `characters`.
+2. From **Releases**, download `xmodels_freak_pack.zip` into the `setup` folder. For the starter characters, put `freak.blend`, `freak_wanderer.blend` and `dragon.blend` in a new folder named `characters`. (The dragon looks like an ordinary man until you build him.)
 3. Double-click `RUN SETUP.cmd`. It asks before installing anything.
 
 `CHECK SETUP.cmd` shows what is ready and what is missing, without installing anything. It can also write a ready-to-paste prompt for Claude, with your PC's details filled in.

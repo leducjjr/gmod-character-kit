@@ -76,6 +76,7 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - Never overwrite. Move earlier output to `old_1`, `old_2` and so on.
 - `<name>.blend` is the editable character. `<name>_built.blend` is a record of one build and cannot be edited in MPFB. This confused people more than anything else.
 - The character's **Name**, not the file name, decides the output folder and what gets replaced in the game.
+- A dragon's `.blend` shows only the plain person it is made from. Say so wherever the file is offered, or people think they have the wrong one.
 - A character file from another PC remembers that PC's folders. The builder looks for the same item in the local MPFB folder.
 - Install add-on updates over the old version, then restart Blender. Otherwise parts of the old code stay loaded.
 - `winget list` does not always know about programs installed another way. It missed a Claude Desktop that was in use, so the setup script checks the Start menu and installed apps too.

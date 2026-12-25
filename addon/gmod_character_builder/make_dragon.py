@@ -187,6 +187,19 @@ def find_person():
     return rigs[0]
 
 
+def find_here(img):
+    """A character made on another computer remembers that computer's MPFB folder. Use the one on this computer."""
+    path = Path(bpy.path.abspath(img.filepath))
+    tail = re.split(r"[\\/]mpfb[\\/]data[\\/]", img.filepath)
+    if path.exists() or len(tail) != 2:
+        return
+    for data in sorted((Path(bpy.utils.user_resource("EXTENSIONS")) / ".user").glob("*/mpfb/data")):
+        here = data.joinpath(*re.split(r"[\\/]+", tail[1]))
+        if here.exists():
+            img.filepath = str(here)
+            return
+
+
 def read_parts(rig):
     """List every mesh on the person with its images and MPFB asset folder."""
     parts = []
@@ -204,6 +217,7 @@ def read_parts(rig):
         if "color" not in images:
             raise RuntimeError(f"{ob.name} has no color texture.")
         for img in images.values():
+            find_here(img)
             if not img.packed_file and not Path(bpy.path.abspath(img.filepath)).exists():
                 raise RuntimeError(f"Texture not found: {bpy.path.abspath(img.filepath)}")
         folders = re.split(r"[\\/]+", images["color"].filepath)

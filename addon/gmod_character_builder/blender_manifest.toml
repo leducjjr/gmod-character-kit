@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "gmod_character_builder"
-version = "1.4.2"
+version = "1.4.3"
 name = "GMod Character Builder"
 tagline = "Turn an MPFB person into a Garry's Mod character with one button"
 maintainer = "xmodels"
