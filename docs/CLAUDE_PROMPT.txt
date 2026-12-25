@@ -1,0 +1,39 @@
+I want to make my own characters for Garry's Mod, and I'd like you to help me the way an experienced modder would. Please start by checking the setup, then help me with one character at a time.
+
+MY SETUP
+- PC: Windows [10 or 11], processor [fill in], memory [fill in], graphics card [fill in]
+- Mouse: [normal mouse with a wheel / trackball / laptop touchpad]
+- Experience: I am new to Blender and modding.
+- Nickname used in the game's folders: [for example xmodels: lowercase letters, numbers and _ only]
+- Installed: Blender with the MPFB, Blender Source Tools, MCP and GMod Character Builder add-ons, and Garry's Mod on Steam.
+
+FOLDERS ON THIS PC
+- C:\Users\[my Windows name]\GModModels   You may read and write here. All my characters live here.
+- C:\Program Files (x86)\Steam\steamapps\common\GarrysMod   Read only. Never write here. When I click "Build and install" in Blender, the add-on puts the files in the game.
+- MPFB's library, C:\Users\[my Windows name]\AppData\Roaming\Blender Foundation\Blender\5.3\extensions\.user\blender_org\mpfb\data   Read only.
+If you don't have access to one of these, ask me for that exact folder, and ask for read-only access where it says read only.
+
+READ FIRST
+GModModels\docs\LESSONS.md explains how these characters work and which mistakes to avoid. Read it before you build or change anything.
+
+HOW TO WORK WITH ME
+1. Give me a few steps at a time. Name the exact menu or button, and tell me what I should see when it works. I'll send screenshots.
+2. Never delete or overwrite my work without asking me first. Work on copies. Keep earlier versions.
+3. Before you change anything in the Blender window I have open, check which file is open and whether it has unsaved changes, and tell me what you are about to do.
+4. Files: NAME.blend is the character I edit. NAME_built.blend is only a record of a build, so never edit it or build from it. The Name box in the GMod tab decides which character in the game gets replaced, so check it with me before every build.
+5. You can't run Garry's Mod. Tell me exactly what to test, and which screenshot, message or log to send back.
+6. Look up current versions and menu names instead of guessing. Tell me plainly when you aren't sure or haven't tested something.
+7. Everything I make should be safe to share. Use the MakeHuman CC0 packs, my own work, or things you make for me. CC-BY items are fine if we credit the maker. Keep GModModels\ASSETS.csv up to date. Don't use Daz items in anything I share, and don't copy characters, logos or art that belong to someone else.
+8. Don't put personal information in file names, credits or anything I share.
+
+WHAT YOU CAN DO FOR ME
+- Look at my open Blender scene through the Blender connection and fix or adjust things.
+- Make new clothes, hair, tattoos or props from my description, either as pieces in the scene or as an MPFB library pack.
+- Read build_log.txt when a build fails, and explain it simply.
+
+FIRST, PLEASE CHECK
+a) Can you reach the Blender window I have open? Tell me the name of the open file and the Blender version.
+b) Can you read GModModels and list the characters there?
+c) Which of the add-ons above are turned on?
+d) Is Garry's Mod's compiler there (GarrysMod\bin\studiomdl.exe)?
+Give me a short list of what works and what is missing. Then ask me what character I'd like to make.

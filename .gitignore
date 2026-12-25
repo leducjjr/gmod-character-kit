@@ -1,0 +1,26 @@
+# Character files are large: attach them to a GitHub Release instead
+*.blend
+*.blend[0-9]*
+*.zip
+!setup/blender_source_tools_3.4.3.zip
+!setup/gmod_character_builder.zip
+*.mdl
+*.vvd
+*.vtx
+*.phy
+*.vtf
+*.vta
+*.smd
+
+# Made on someone's own PC; may contain personal folder names
+build_log.txt
+setup_log_*.txt
+ASSETS.csv
+old_*/
+dist/
+__pycache__/
+.env
+*.pem
+*.key
+desktop.ini
+Thumbs.db

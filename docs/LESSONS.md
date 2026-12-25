@@ -1,0 +1,102 @@
+# What we learned: Blender characters in Garry's Mod
+
+Read this before changing the builder or making a new kind of character. It is written for developers and AI assistants. Each point cost someone a failed build, a black face or a mangled ragdoll.
+
+**How sure is each point?** Points marked **[game]** were seen working (or failing) in Garry's Mod. Points marked **[test]** passed automated builds with a stand-in compiler. Points marked **[unsure]** are our best explanation, not proven.
+
+Tested with Blender 5.3.1, MPFB 2.0.18, Blender Source Tools 3.4.3 and the `studiomdl.exe` that ships with Garry's Mod, December 2026.
+
+## 1. The route from Blender to the game
+
+1. An MPFB (MakeHuman) person with the **Game engine** rig, 53 bones.
+2. A hidden second Blender opens a *copy* and builds game-ready parts in a new scene.
+3. Blender Source Tools exports `.smd` files, plus `.vta` for faces.
+4. `GarrysMod/bin/studiomdl.exe` compiles the `.qc` recipe into `.mdl`, `.vvd`, `.vtx` and `.phy`.
+5. The results, textures and a small Lua file go in `garrysmod/addons/<author>_<name>/`.
+
+Crowbar is not needed for this route: it is a window around the same `studiomdl.exe`. It is still handy for looking inside finished models.
+
+## 2. Body and animation
+
+- 1 metre is 39.3701 Source units. A player is about 72 units tall. **[game]**
+- Rename bones to `ValveBiped.Bip01_*`, and match Half-Life 2 bone *directions* as well as names. Right names with wrong directions give twisted limbs. **[game]**
+- MPFB has one long chest bone where the game has two. Blend weights between `Spine2` and `Spine4` by height. **[game]**
+- At most 3 bones per vertex, adding up to 1.
+- MPFB people stand relaxed. Straighten the limbs to the game's pose before export.
+- **The proportion trick** makes stock animations fit any body: export a standard-length skeleton as `reference`, then add `$animation "a_proportions" "<model>_ref.smd" subtract "reference" 0` and an autoplaying `predelta` sequence. It must come after every other sequence. **[game]**
+- Include `m_anm.mdl` or `f_anm.mdl` for the game's walk, run and weapon poses. **[game]**
+- One `.mdl` can be both playermodel and ragdoll. Use one convex shape per ragdoll part, plus `$jointconstrain` limits. **[game]**
+- A double-size creature needs two models: a normal-size one to play as, scaled up by Lua, and a full-size ragdoll to spawn. **[game]**
+- Extra Lua per character must use its own marker name. Two dragons sharing one marker stopped the first one's wings from flapping. **[game]**
+
+## 3. Skin and clothes
+
+- Delete skin hidden under clothes, or it pokes through in motion. Keep a border near openings. **[game]**
+- When clothes have rips, a see-through texel must **not** count as covering the skin, or the body has a hole behind the rip. **[game]**
+- Painted-on hair, arm hair and tattoos: `$translucent` + `$decal` + `$nocull`. Ripped or ragged cloth: `$alphatest` + `$nocull`. **[game]**
+- Keep triangles under about 60,000 for each `$body` or `$model` group, and under 100,000 in total. Our largest working character has about 77,000.
+- Textures of 1024 are enough for clothes. Use 2048 to 4096 only for skin with tattoos or scars.
+- `.vtf` files are written directly with numpy (DXT1, DXT5, BGR888), so no extra texture tool is needed. **[game]**
+- Gold, silver and leather looks need `$phong` and `$envmap`, and shine needs a normal map. If something should look matte, leave these out.
+
+## 4. Faces that Face Poser can move
+
+- Face Poser works on any model with flexes. It is built into Garry's Mod: hold Q, then **Posing > Face Poser**. **[game]**
+- MPFB ships expression shapes in `data/targets/expression/units/caucasian/*.target.gz`. Lines are `index x y z` in decimetres. In Blender that is `(x, -z, y) * 0.1` metres.
+- **New shape keys start at value 1.0 when made from Python.** Set each one to 0 before exporting. Otherwise the resting face is every expression at once: eyes shut, mouth torn open. **[game]**
+- If a preview sets every slider before rendering, it hides that bug. Render the file exactly as built too.
+- Put moving parts (skin, eyes, teeth, tongue, beard, brows) in their own `$model "face"` group with a `flexfile`, and leave clothes in `$body`. This keeps the flex file small. **[game]**
+- Frame numbers in the `.vta` follow the exporter's object order and shape order. Work out the QC order from the same list; never assume it.
+- Blender Source Tools 3.4.3 writes the `.vta` again for every object that has shape keys. Writing it once cut about 90 seconds from a build. See `write_shapes_once` in `worker.py`. **[game]**
+- Ignore movements under 0.01 units.
+- Beards tear at the lips unless their movement is smoothed over neighbouring points.
+- The game looks for `jaw_drop`, `left_part`, `right_part`, `left_mouth_drop` and `right_mouth_drop` when a player talks (seen in its Lua). A slider named `blink` probably drives automatic blinking. **[unsure]**
+
+## 5. The "Dark ink" look
+
+- Paint light and shadow into the textures: one hard light from the upper front, plus how open each point is to the sky. Then turn the darkest areas black with ragged, brushy edges. **[game]**
+- The outline is a slightly larger, inside-out black copy using `UnlitGeneric`. The game hides its near side, so only an ink line shows. **[game]**
+- Leave the outline out of the mouth, or an open mouth looks solid black.
+- Do not shade small colour-swatch textures shared by many faces (chains, for example). One shadow blackens everything. **[game]**
+- Do not let ripped cloth shade the skin behind it. **[game]**
+- Hold back contrast on very dark cloth, or a black shirt turns into camouflage. **[game]**
+- Blender's preview needs the outline objects to cast no shadow. The game does not care.
+
+## 6. MPFB library items (hair, clothes, skins)
+
+- Every MPFB body has the same 19,158 points in the same order. Clothes are stored as positions relative to three body points, so they follow the sliders.
+- `.mhclo` lines are `v0 v1 v2 w0 w1 w2 d0 d1 d2`. The offset in Blender is `(d0, -d2, d1)`, scaled by the `x_scale`, `y_scale` and `z_scale` lines.
+- A library zip has `packs/<name>.json` and folders such as `clothes/`, `hair/` and `skins/` at its top level.
+- Our items carry a `gmod.json` next to the texture. It tells the builder the kind, finish, texture size, maker and license.
+- "Fit to body is enabled, but active object is not a base mesh" means the open file has no editable MPFB body. It is usually a `_built` file.
+
+## 7. Working safely with files
+
+- Build in a separate hidden Blender, on a temporary copy. The open file is never touched.
+- Never overwrite. Move earlier output to `old_1`, `old_2` and so on.
+- `<name>.blend` is the editable character. `<name>_built.blend` is a record of one build and cannot be edited in MPFB. This confused people more than anything else.
+- The character's **Name**, not the file name, decides the output folder and what gets replaced in the game.
+- A character file from another PC remembers that PC's folders. The builder looks for the same item in the local MPFB folder.
+- Install add-on updates over the old version, then restart Blender. Otherwise parts of the old code stay loaded.
+- Garry's Mod must be closed while installing, and restarted to notice new models.
+
+## 8. Rights and licenses
+
+- MakeHuman's core assets are CC0. Community packs vary, so check each one. CC-BY needs credit.
+- Daz content is for personal renders under its standard license. Keep it out of anything you share.
+- Do not copy characters, logos or a tattoo artist's work. Describe the *style* you want and make something new.
+- Record every asset in `ASSETS.csv`. The builder does this by itself. "CHECK" means nobody has confirmed the license.
+
+## 9. How to work with someone new to Blender
+
+- Give a few steps at a time. Name the exact menu or button, then say what they should see.
+- Ask for a screenshot after each stage. Most problems were visible in the first one.
+- An AI assistant cannot run Garry's Mod. Say exactly what to test and which message or log to send back.
+- Say plainly what has not been tested.
+
+## 10. Ideas not done yet
+
+- Colour pickers for hair, eyes and cloth in the GMod tab.
+- An NPC version that fights or follows.
+- Cloth that swings, using jiggle bones. Coats are stiff today.
+- Close-up spawn icons.

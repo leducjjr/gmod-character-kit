@@ -1,0 +1,13 @@
+schema_version = "1.0.0"
+id = "gmod_character_builder"
+version = "1.4.2"
+name = "GMod Character Builder"
+tagline = "Turn an MPFB person into a Garry's Mod character with one button"
+maintainer = "xmodels"
+type = "add-on"
+tags = ["Game Engine", "Import-Export"]
+blender_version_min = "5.0.0"
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Save models and copy them into Garry's Mod"
