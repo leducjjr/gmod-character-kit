@@ -12,6 +12,7 @@ Make a person in Blender with sliders, dress them, and click one button to put t
 |---|---|
 | Setting up a PC to make characters | **[The setup guide](https://leducjjr.github.io/gmod-character-kit/)** (opens as a normal web page) |
 | Wondering what you can ask Claude for | [Real chats: how Freak and the dragon were made](https://leducjjr.github.io/gmod-character-kit/START%20HERE.html#chats) |
+| Updating from an older version | [`CHANGELOG.md`](CHANGELOG.md) |
 | A developer or an AI assistant | [`AGENTS.md`](AGENTS.md), then [`docs/LESSONS.md`](docs/LESSONS.md) |
 | Looking for a prompt for Claude | [`docs/CLAUDE_PROMPT.txt`](docs/CLAUDE_PROMPT.txt) |
 

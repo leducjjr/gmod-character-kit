@@ -1,0 +1,16 @@
+# What's new
+
+## Kit 1.5.0 (December 25, 2026)
+
+- **The dragon's face can be posed.** 17 Face Poser sliders: roar, jaw, snarl, tongue, nostrils, brows, blink, squint and eye direction. He has eyelids now. Tested in the game.
+- **Posable face** in the GMod tab now works for the dragon as well as for people.
+- **The dragon is a starter character.** Open `dragon.blend`, which looks like an ordinary man until you build him.
+- **The guide shows real chats** behind Freak and the dragon, with ideas to try.
+- License notes for a shared dragon are now found on other people's PCs.
+- For developers: `dragon_face.py`, a `--no-face` test option, and new notes in `docs/LESSONS.md`.
+
+**To update:** install the new `gmod_character_builder` zip in Blender, restart Blender, then click **Build and install** again for each character you want to refresh. Your character files don't need to change.
+
+## Kit 1.4.2 (December 24, 2026)
+
+- First public version: the GMod tab, people and dragons, posable faces for people, the Dark ink look, extra pieces, the Windows setup script and the guide.
