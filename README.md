@@ -2,7 +2,9 @@
 
 Make a person in Blender with sliders, dress them, and click one button to put them in Garry's Mod as a playermodel and ragdoll with a posable face. Claude can help through its Blender connection, but nothing here requires it.
 
-![The GMod tab in Blender](docs/images/gmod_tab.png)
+<img src="docs/images/dragon.jpg" height="280" alt="A red and black dragon warrior with huge wings, in Garry's Mod"> <img src="docs/images/freak.jpg" height="280" alt="Freak, a bearded man in a torn T-shirt drawn with bold ink shadows, in Garry's Mod">
+
+*Both made with this kit and photographed in the game: the dragon, and Freak with the Dark ink look.*
 
 ## Start here
 
@@ -19,7 +21,7 @@ Nothing is wrong with the file. It is the same guide as [the web page](https://l
 - **To read it online:** use [the web page](https://leducjjr.github.io/gmod-character-kit/).
 - **To keep a copy:** click **Download raw file**, the small arrow pointing down into a tray at the top right of the code. Then double-click the downloaded file, and it opens in your browser.
 
-The guide is text, one picture and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
+The guide is text, three pictures and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
 
 ## Quick setup on Windows
 
@@ -30,6 +32,8 @@ The guide is text, one picture and a short script at the bottom that remembers y
 `CHECK SETUP.cmd` shows what is ready and what is missing, without installing anything. It can also write a ready-to-paste prompt for Claude, with your PC's details filled in.
 
 ## What is in the box
+
+<img src="docs/images/gmod_tab.png" width="260" align="right" alt="The GMod tab in Blender, with its buttons numbered">
 
 - **GMod Character Builder**, a Blender add-on: skeleton, weights, hidden-skin removal, textures, compile, install, zip for friends.
 - **Posable faces**: 30 sliders for the game's Face Poser, for any MPFB person.
