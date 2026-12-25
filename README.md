@@ -8,9 +8,21 @@ Make a person in Blender with sliders, dress them, and click one button to put t
 
 | You are ... | Read |
 |---|---|
-| Setting up a PC to make characters | [`docs/START HERE.html`](docs/START%20HERE.html) (download it, then open it in a browser) |
+| Setting up a PC to make characters | [`docs/START HERE.html`](docs/START%20HERE.html) (download it first; see below) |
 | A developer or an AI assistant | [`AGENTS.md`](AGENTS.md), then [`docs/LESSONS.md`](docs/LESSONS.md) |
 | Looking for a prompt for Claude | [`docs/CLAUDE_PROMPT.txt`](docs/CLAUDE_PROMPT.txt) |
+
+### Why does the guide look like a page of code?
+
+`START HERE.html` is a normal web page. GitHub shows the code behind web pages instead of the page itself, for every project, so clicking the link looks like gibberish. That is expected, and it doesn't mean anything is wrong with the file.
+
+To read the guide:
+
+1. Click the link above.
+2. Click the **Download raw file** button, the small arrow pointing down into a tray, at the top right of the code.
+3. Double-click the downloaded file. It opens in your browser like any other page.
+
+If you'd rather check it first, everything in it is visible right there on GitHub. It is text, one picture and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
 
 ## Quick setup on Windows
 
