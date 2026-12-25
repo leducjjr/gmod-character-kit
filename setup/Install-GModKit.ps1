@@ -12,9 +12,11 @@
   It asks before installing. It skips anything you already have.
   It never deletes files and never replaces files you already have.
   Safe to run again at any time.
+  At the end it can write your prompt for Claude, with this PC's details already filled in.
 
 .PARAMETER CheckOnly
-  Changes nothing. Only shows what is ready and what is missing.
+  Installs and changes nothing. Shows what is ready and what is missing.
+  It asks before saving a prompt for Claude.
 
 .PARAMETER Yes
   Answers yes to every question.
@@ -54,6 +56,10 @@ function Add-Result($Name, $State, $Note) {
 
 function Confirm-Step($Question) {
     if ($CheckOnly) { return $false }
+    return Read-YesNo $Question
+}
+
+function Read-YesNo($Question) {
     if ($Yes) { return $true }
     while ($true) {
         $answer = (Read-Host "  $Question (Y/N)").Trim().ToUpper()
@@ -371,10 +377,113 @@ function Initialize-Folder {
     Add-Result 'GModModels folder' 'READY' $Models
 }
 
+# ------------------------------------------------------------ the prompt for Claude
+
+function Get-PCDetails {
+    $windows = 'Windows'; $cpu = 'unknown processor'; $memory = 'unknown memory'; $cards = @()
+    if (Get-Command Get-CimInstance -ErrorAction SilentlyContinue) {
+        $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+        if ($os.Caption) { $windows = ($os.Caption -replace '^Microsoft\s+', '').Trim() }
+        $chip = Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($chip.Name) { $cpu = ($chip.Name -replace '\((R|TM)\)', '' -replace '\s+', ' ').Trim() }
+        $computer = Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue
+        if ($computer.TotalPhysicalMemory) { $memory = '{0} GB memory' -f [math]::Round($computer.TotalPhysicalMemory / 1GB) }
+        # Windows reports at most 4 GB of graphics memory here, so the real size comes from the registry
+        $sizes = @{}
+        Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0*' -ErrorAction SilentlyContinue |
+            ForEach-Object { if ($_.DriverDesc -and $_.'HardwareInformation.qwMemorySize') { $sizes[$_.DriverDesc] = $_.'HardwareInformation.qwMemorySize' } }
+        foreach ($card in Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue) {
+            if (-not $card.Name -or $card.Name -match 'Basic|Remote|Virtual|Mirror') { continue }
+            $size = $sizes[$card.Name]
+            $cards += $(if ($size) { '{0} ({1} GB)' -f $card.Name, [math]::Round($size / 1GB) } else { $card.Name })
+        }
+    }
+    $graphics = if ($cards) { ($cards | Select-Object -Unique) -join ' and ' } else { 'unknown graphics card' }
+    return "$windows, $cpu, $memory, $graphics"
+}
+
+function Get-InstalledDetails($Blender) {
+    if (-not $Blender) { return 'Blender is not installed yet.' }
+    $base = Join-Path $env:APPDATA ('Blender Foundation/Blender/{0}.{1}' -f $Blender.Version.Major, $Blender.Version.Minor)
+    $have = @(); $missing = @()
+    $parts = @(
+        @('MPFB', 'extensions/*/mpfb'), @('GMod Character Builder', 'extensions/*/gmod_character_builder'),
+        @('MCP (the connection to Claude)', 'extensions/*/mcp'), @('Blender Source Tools', 'scripts/addons/io_scene_valvesource'))
+    foreach ($part in $parts) {
+        $folder = Get-Item -Path (Join-Path $base $part[1]) -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $folder) { $missing += $part[0]; continue }
+        $version = $null
+        $manifest = Join-Path $folder.FullName 'blender_manifest.toml'
+        if (Test-Path -LiteralPath $manifest) { $version = Read-Version (Get-Content -LiteralPath $manifest -Raw) }
+        $have += $(if ($version) { "$($part[0]) $version" } else { $part[0] })
+    }
+    $text = "Blender $($Blender.Version)"
+    if ($have) { $text += ' with the add-ons ' + ($have -join ', ') }
+    if ($missing) { $text += '. Not installed yet: ' + ($missing -join ', ') }
+    return $text
+}
+
+function Read-Mouse {
+    if ($Yes) { return 'not sure, please ask me' }
+    Write-Host '  What do you move the pointer with?'
+    Write-Host '    1  A mouse with a wheel you can press'
+    Write-Host '    2  A trackball, or a mouse without a middle button'
+    Write-Host '    3  A laptop touchpad'
+    while ($true) {
+        switch ((Read-Host '  Type 1, 2 or 3').Trim()) {
+            '1' { return 'normal mouse with a wheel' }
+            '2' { return 'trackball or a mouse without a middle button' }
+            '3' { return 'laptop touchpad, no middle button' }
+        }
+    }
+}
+
+function New-ClaudePrompt {
+    $template = Join-Path $Kit 'docs/CLAUDE_PROMPT.txt'
+    if (-not (Test-Path -LiteralPath $template)) { return }
+    Write-Step 'Your prompt for Claude'
+    if (-not (Test-Path -LiteralPath $Models)) { Write-Host '  Use RUN SETUP.cmd first. It makes the folder that Claude will work in.'; return }
+    if (-not (Read-YesNo 'Write your prompt for Claude, with the details of this PC filled in?')) { return }
+
+    $mouse = Read-Mouse
+    $blender = Find-Blender
+    $game = Find-GarrysMod
+    if ($game) { $game = (Resolve-Path -LiteralPath $game).ProviderPath }
+    $library = 'not installed yet'
+    if ($blender) {
+        $library = Join-Path $env:APPDATA ('Blender Foundation\Blender\{0}.{1}\extensions\.user\blender_org\mpfb\data' -f $blender.Version.Major, $blender.Version.Minor)
+    }
+    $gameText = if ($game) { "Garry's Mod on Steam." } else { "Garry's Mod is not installed yet." }
+    $lines = foreach ($line in Get-Content -LiteralPath $template -Encoding UTF8) {
+        if ($line.StartsWith('- PC: ')) { '- PC: ' + (Get-PCDetails) }
+        elseif ($line.StartsWith('- Mouse: ')) { "- Mouse: $mouse" }
+        elseif ($line.StartsWith('- Nickname ')) { "- Nickname used in the game's folders: xmodels, unless I changed it in the GMod Character Builder's preferences" }
+        elseif ($line.StartsWith('- Installed: ')) { "- Installed: $(Get-InstalledDetails $blender). $gameText" }
+        else {
+            $line = $line.Replace('C:\Users\[my Windows name]\GModModels', $Models)
+            $line = $line.Replace('C:\Users\[my Windows name]\AppData\Roaming\Blender Foundation\Blender\5.3\extensions\.user\blender_org\mpfb\data', $library)
+            if ($game) { $line = $line.Replace('C:\Program Files (x86)\Steam\steamapps\common\GarrysMod', $game) }
+            $line
+        }
+    }
+    $file = Join-Path $Models 'my_claude_prompt.txt'
+    if (Test-Path -LiteralPath $file) { $file = Join-Path $Models ('my_claude_prompt_{0}.txt' -f (Get-Date -Format 'yyyy-MM-dd_HHmmss')) }
+    try { $lines | Set-Content -LiteralPath $file -Encoding UTF8 -ErrorAction Stop }
+    catch { Write-Host "  Could not save it: $($_.Exception.Message)" -ForegroundColor Red; return }
+
+    $copied = $false
+    try { ($lines -join "`r`n") | Set-Clipboard -ErrorAction Stop; $copied = $true } catch { Write-Verbose 'No clipboard' }
+    Write-Host "  Saved: $file" -ForegroundColor Green
+    if ($copied) { Write-Host '  It is also copied. In Claude Desktop, start a new chat, click the message box and press Ctrl+V.' -ForegroundColor Green }
+    else { Write-Host '  In the window that opens, press Ctrl+A and Ctrl+C. Then paste it into a new chat in Claude Desktop.' }
+    Write-Host '  It has your Windows user name in it, so send it only to Claude.'
+    try { Start-Process notepad.exe -ArgumentList ('"{0}"' -f $file) -ErrorAction Stop } catch { Write-Verbose 'Could not open Notepad' }
+}
+
 # ------------------------------------------------------------ run
 
 Write-Host "Garry's Mod character kit setup" -ForegroundColor White
-if ($CheckOnly) { Write-Host 'Check only: nothing will be changed.' }
+if ($CheckOnly) { Write-Host 'Check only: nothing will be installed or changed.' }
 else { Write-Host 'I ask before installing. Nothing is deleted, and files you already have are kept.' }
 
 $log = $null
@@ -394,4 +503,5 @@ $left = @($Results | Where-Object { $_.State -in 'BY HAND', 'MISSING', 'FAILED' 
 Write-Host ''
 if ($left.Count) { Write-Host "$($left.Count) item(s) still need attention. START HERE.html explains each one." -ForegroundColor Yellow }
 else { Write-Host 'Everything this script can do is done. Continue with part 3 of START HERE.html.' -ForegroundColor Green }
+New-ClaudePrompt
 if ($log) { Write-Host "Log: $log"; try { Stop-Transcript | Out-Null } catch { Write-Verbose 'The log was already closed' } }

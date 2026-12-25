@@ -18,7 +18,7 @@ Make a person in Blender with sliders, dress them, and click one button to put t
 2. From **Releases**, download `xmodels_freak_pack.zip` into the `setup` folder. For the starter characters, put the `.blend` files in a new folder named `characters`.
 3. Double-click `RUN SETUP.cmd`. It asks before installing anything.
 
-`CHECK SETUP.cmd` shows what is ready and what is missing, without changing anything.
+`CHECK SETUP.cmd` shows what is ready and what is missing, without installing anything. It can also write a ready-to-paste prompt for Claude, with your PC's details filled in.
 
 ## What is in the box
 

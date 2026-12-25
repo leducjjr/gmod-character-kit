@@ -15,6 +15,7 @@
 # Made on someone's own PC; may contain personal folder names
 build_log.txt
 setup_log_*.txt
+my_claude_prompt*.txt
 ASSETS.csv
 old_*/
 dist/
