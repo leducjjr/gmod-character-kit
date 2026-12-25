@@ -25,3 +25,7 @@ Attach **all** the files to every new Release, even the ones that did not change
 - No logs, `ASSETS.csv` or screenshots that show folder paths. `.gitignore` blocks most of them.
 - A `.blend` file remembers the Windows folders it was made in, in its image paths and in the saved window layout. Replace the paths, open it with `load_ui=False` before saving the copy, then search the uncompressed file for your user name.
 - Use GitHub's private `noreply` address as your git email (**Settings > Emails > Keep my email addresses private**).
+
+## If you rename the repository
+
+GitHub forwards old project and download links to the new name, but **not** the guide's web address (`<owner>.github.io/<name>/`). Search every file for the old name, then fix the text of the newest Release and the website link in the project's **About** box by hand.
