@@ -22,7 +22,7 @@ Nothing is wrong with the file. It is the same guide as [the web page](https://l
 - **To read it online:** use [the web page](https://leducjjr.github.io/gmod-character-kit/).
 - **To keep a copy:** click **Download raw file**, the small arrow pointing down into a tray at the top right of the code. Then double-click the downloaded file, and it opens in your browser.
 
-The guide is text, five pictures and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
+The guide is text, six pictures and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
 
 ## Quick setup on Windows
 
@@ -37,7 +37,7 @@ The guide is text, five pictures and a short script at the bottom that remembers
 <img src="docs/images/gmod_tab.png" width="260" align="right" alt="The GMod tab in Blender, with its buttons numbered">
 
 - **GMod Character Builder**, a Blender add-on: skeleton, weights, hidden-skin removal, textures, compile, install, zip for friends.
-- **Posable faces**: 30 sliders for the game's Face Poser, for any MPFB person.
+- **Posable faces**: 30 sliders for the game's Face Poser for any MPFB person, and 17 for the dragon, including a roar.
 - **Dark ink**: painted black shadows and an ink outline at one click.
 - **Extra pieces**: masks, armor and weapons that ride on one body part.
 - **Setup script** for a new PC, and a build test that runs without the game.

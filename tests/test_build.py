@@ -1,7 +1,7 @@
 """Build a character without Garry's Mod, to catch mistakes before a real test in the game.
 
 Needs:  pip install bpy numpy      (a Python that matches your Blender version)
-Run:    python tests/test_build.py character.blend [--style DARK] [--dragon] [--keep]
+Run:    python tests/test_build.py character.blend [--style DARK] [--dragon] [--no-face]
 Everything is written to a temporary home folder, so your own GModModels folder is not touched.
 """
 import argparse
@@ -19,6 +19,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("blend", type=Path)
 ap.add_argument("--style", choices=("NORMAL", "DARK"), default="NORMAL")
 ap.add_argument("--dragon", action="store_true")
+ap.add_argument("--no-face", action="store_true", help="turn Posable face off")
 opt = ap.parse_args()
 blend = opt.blend.resolve()
 
@@ -37,7 +38,7 @@ bpy.ops.preferences.addon_enable(module="io_scene_valvesource")
 bpy.ops.wm.open_mainfile(filepath=str(blend))
 cfg = {"kind": "DRAGON" if opt.dragon else "PERSON", "game": str(game), "result": str(work / "result.json"),
        "compiler": [sys.executable, str(ROOT / "tests" / "fake_studiomdl.py")],
-       "build": {"AUTHOR": "test", "MODEL": "test_character", "TITLE": "Test", "FEMALE": False, "FACE": True, "STYLE": opt.style}}
+       "build": {"AUTHOR": "test", "MODEL": "test_character", "TITLE": "Test", "FEMALE": False, "FACE": not opt.no_face, "STYLE": opt.style}}
 (work / "config.json").write_text(json.dumps(cfg))
 sys.argv = ["blender", "--", str(work / "config.json")]
 runpy.run_path(str(ROOT / "addon" / "gmod_character_builder" / "worker.py"), run_name="__main__")
@@ -54,6 +55,9 @@ if recipe.exists():
         made = re.findall(r"^time (\d+) # (\w+)", (source / "test_character_face.vta").read_text().split("vertexanimation")[1], re.M)
         if [(n, f) for f, n in made if f != "0"] != asked:
             problems.append("Face sliders in the recipe do not match the exported frames")
+        shown, ran = set(re.findall(r'flexcontroller \w+ range 0 1 "(\w+)"', recipe.read_text())), {n for n, _ in asked}
+        if shown != ran:
+            problems.append(f"Sliders and movements differ: {sorted(shown ^ ran)}")
     for scene in bpy.data.scenes:
         for ob in scene.collection.all_objects:
             keys = getattr(ob.data, "shape_keys", None)

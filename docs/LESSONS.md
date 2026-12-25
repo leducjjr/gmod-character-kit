@@ -49,6 +49,11 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - Frame numbers in the `.vta` follow the exporter's object order and shape order. Work out the QC order from the same list; never assume it.
 - Blender Source Tools 3.4.3 writes the `.vta` again for every object that has shape keys. Writing it once cut about 90 seconds from a build. See `write_shapes_once` in `worker.py`. **[game]**
 - Ignore movements under 0.01 units.
+- A creature's head needs its own movements. For the dragon they are formulas in head space: turn the jaw around a hinge, push the skin near the lip, and fade out smoothly. See `dragon_face.py`. **[game]**
+- Movements are straight lines from rest to end. An eyelid that swings around an eye cuts into it half way, so make the lid ball larger than the eye (1.27 against 1.10 for a 60 degree swing). Always look at half-way pictures too.
+- Eyes that point sideways must tip around their own left-right line. Tipping them around the head's line twists the pupil.
+- Paint an eyelid while it is shut, then fold it away. Painted while folded, its scales come out squashed.
+- `$scale` in a recipe is not proven to scale face movement. For a double-size model with a face, write double-size `.smd` and `.vta` files and leave `$scale` out. The compiler's volumes were then exactly 8 times larger. **[game]**
 - Beards tear at the lips unless their movement is smoothed over neighbouring points.
 - The game looks for `jaw_drop`, `left_part`, `right_part`, `left_mouth_drop` and `right_mouth_drop` when a player talks (seen in its Lua). A slider named `blink` probably drives automatic blinking. **[unsure]**
 
@@ -77,6 +82,7 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - `<name>.blend` is the editable character. `<name>_built.blend` is a record of one build and cannot be edited in MPFB. This confused people more than anything else.
 - The character's **Name**, not the file name, decides the output folder and what gets replaced in the game.
 - A dragon's `.blend` shows only the plain person it is made from. Say so wherever the file is offered, or people think they have the wrong one.
+- `Unable to pack file` and `Keeping packed image` in a build log are harmless when a shared character is built. Its pictures are inside the file, and Blender only fails to find newer copies. **[game]**
 - A character file from another PC remembers that PC's folders. The builder looks for the same item in the local MPFB folder.
 - Install add-on updates over the old version, then restart Blender. Otherwise parts of the old code stay loaded.
 - `winget list` does not always know about programs installed another way. It missed a Claude Desktop that was in use, so the setup script checks the Start menu and installed apps too.

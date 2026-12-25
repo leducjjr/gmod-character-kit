@@ -11,7 +11,8 @@ This project turns a MakeHuman (MPFB) person in Blender into a Garry's Mod playe
 | `addon/gmod_character_builder/worker.py` | Runs in a hidden Blender: build, export, compile, install |
 | `addon/gmod_character_builder/make_person.py` | People: skeleton, weights, skin, textures, QC, Lua |
 | `addon/gmod_character_builder/make_dragon.py` | Double-size winged creature |
-| `addon/gmod_character_builder/face.py` | Face Poser sliders |
+| `addon/gmod_character_builder/face.py` | Face Poser sliders for people |
+| `addon/gmod_character_builder/dragon_face.py` | Face Poser sliders and eyelids for the dragon |
 | `addon/gmod_character_builder/style.py` | "Dark ink" look and outline |
 | `addon/gmod_character_builder/pieces.py` | Masks, weapons and armor attached to one bone |
 | `setup/` | Windows setup script, and the step that runs inside Blender |
@@ -38,7 +39,7 @@ python tests/test_build.py path/to/character.blend --style DARK
 This checks the export and the compile recipe with a stand-in compiler. It does **not** prove that the character works in the game. Say so, and ask the person to test:
 
 1. Spawn the ragdoll: does it fold naturally, with its eyes open and mouth closed?
-2. Face Poser: do `jaw_drop`, `smile` and `blink` work?
+2. Face Poser: do `jaw_drop`, `smile` and `blink` work? For the dragon: `roar`, `jaw_close` and `blink`.
 3. As a playermodel: walk, crouch, hold a weapon. Does anything poke through?
 
 If something fails, ask for a screenshot and for `GModModels/<name>/build_log.txt`.

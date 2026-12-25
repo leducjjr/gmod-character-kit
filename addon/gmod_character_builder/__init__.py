@@ -113,7 +113,7 @@ class GMB_Settings(bpy.types.PropertyGroup):
     kind: EnumProperty(name="Make a", items=(("PERSON", "Person", "A normal-size playermodel and ragdoll"),
                                              ("DRAGON", "Dragon", "A double-size ninja dragon with wings and a tail")))
     female: BoolProperty(name="Female animations", description="Use the game's female walk and poses")
-    face: BoolProperty(name="Posable face", default=True, description="Adds facial movement for the Face Poser tool. Needs a person made in MPFB")
+    face: BoolProperty(name="Posable face", default=True, description="Adds facial movement for the Face Poser tool. A person must be made in MPFB; the dragon has his own set of sliders")
     style: EnumProperty(name="Look", items=(("NORMAL", "Normal", "Use the textures as they are"),
                                             ("DARK", "Dark ink", "Painted black shadows, muted colors and an ink outline")))
     where: EnumProperty(name="Attach to", items=[(k, n, "") for k, n in (
@@ -402,7 +402,8 @@ class GMB_PT_panel(bpy.types.Panel):
         box.prop(s, "kind", expand=False)
         if s.kind == "PERSON":
             box.prop(s, "style")
-            box.prop(s, "face")
+        box.prop(s, "face")
+        if s.kind == "PERSON":
             box.prop(s, "female")
         box = layout.box()
         box.label(text="Extra pieces (optional)")

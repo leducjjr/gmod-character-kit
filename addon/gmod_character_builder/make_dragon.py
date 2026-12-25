@@ -954,6 +954,7 @@ def cell(item, k, of=4):
 
 
 def horns_and_teeth(o):
+    """Returns the piece, and 1 for each point that belongs to a lower tooth."""
     o = np.asarray(o, float)
     out = []
     path = bend(o + np.array([[1.9, 0.6, 5.2], [2.9, 2.6, 9.6], [4.1, 6.0, 14.4], [5.0, 10.6, 18.4], [5.3, 16.0, 21.4]]), 34)
@@ -965,16 +966,18 @@ def horns_and_teeth(o):
     for y in np.arange(-11.9, -3.4, 0.95):                      # upper teeth
         fang = 1.95 if abs(y + 10.95) < 0.1 else 0.85 + 0.35 * abs(np.sin(y * 5))
         x, z = lip_width(y) - 0.42, lip_up(y) + 0.35
-        tooth = cell(cone(o + np.array([[x, y, z], [x + 0.05, y - 0.02, z - 0.35 - fang * 0.5],
+        tooth = cell(cone(o + np.array([[x - 0.1, y, z + 0.7], [x, y, z], [x + 0.05, y - 0.02, z - 0.35 - fang * 0.5],
                                         [x - 0.05, y + 0.22, z - 0.35 - fang]]), 0.30 + 0.08 * (fang > 1.5), n=6, sides=6, up=(1, 0, 0)), 2)
         out += [tooth, flip(tooth)]
+    fixed = sum(len(i[0]) for i in out)
     for y in np.arange(-10.6, -3.6, 0.95):                      # lower teeth
         fang = 1.7 if abs(y + 9.65) < 0.1 else 0.75 + 0.3 * abs(np.sin(y * 4))
         x, z = lip_width(y - 1.0) - 0.72, lip_low(y) - 0.35
         tooth = cell(cone(o + np.array([[x, y, z], [x, y, z + 0.35 + fang * 0.5], [x - 0.05, y + 0.2, z + 0.35 + fang]]),
                           0.27 + 0.07 * (fang > 1.5), n=6, sides=6, up=(1, 0, 0)), 2)
         out += [tooth, flip(tooth)]
-    return merge(out)
+    piece = merge(out)
+    return piece, (np.arange(len(piece[0])) >= fixed).astype(float)
 
 
 def tongue(o):
@@ -1575,11 +1578,22 @@ def qc_player(eyes):
     return text + "\n".join([*SWAY, '$sequence "sway" "a_sway" predelta autoplay loop fps 12', "", *qc_joints(MASS)])
 
 
-def qc_big():
+def qc_big(order=()):
+    """The full-size ragdoll. With a posable face it uses double-size files, see after_export()."""
     name = f"{MODEL}_big"
-    return "\n".join([*qc_common(name, MASS * 4, True), "", f'$body "body" "{MODEL}_ref.smd"', "",
-                      f'$sequence "idle" "{MODEL}_ref.smd" fps 1',
-                      f'$sequence "ragdoll" "{MODEL}_ref.smd" fps 1 activity "ACT_DIERAGDOLL" 1', "", *qc_joints(MASS * 4)])
+    part = name if order else MODEL
+    text = "\n".join([*qc_common(name, MASS * 4, not order), "", f'$body "body" "{part}_ref.smd"',
+                      *([DRAGON_FACE.qc_block(name, order)] if order else []), "",
+                      f'$sequence "idle" "{part}_ref.smd" fps 1',
+                      f'$sequence "ragdoll" "{part}_ref.smd" fps 1 activity "ACT_DIERAGDOLL" 1', "", *qc_joints(MASS * 4)])
+    return text.replace(f'"{MODEL}_phys.smd"', f'"{part}_phys.smd"')
+
+
+def after_export():
+    """Called once the files are written: the face needs real double-size files for the big ragdoll."""
+    for end in ("ref.smd", "phys.smd", "face.smd", "face.vta"):
+        if (SOURCE / f"{MODEL}_face.vta").exists():
+            DRAGON_FACE.double(SOURCE / f"{MODEL}_{end}", SOURCE / f"{MODEL}_big_{end}")
 
 
 def lua_dragon():
@@ -1904,7 +1918,7 @@ def main():
     skull = add_mesh(ref, rig, f"{MODEL}_head", (v, f, None), {"Head1": hw, "Neck1": lw, "Spine4": 1 - hw - lw + 1e-4}, None)
     skull.data.materials.clear()
     skull.modifiers.clear()
-    reduce_mesh(skull, scene, .36)
+    reduce_mesh(skull, scene, .5 if CFG.get("FACE") else .36)
     hn = ["Head1", "Neck1", "Spine4"]
     set_weights(skull, read_weights(skull, skull.data, [full(n) for n in hn]), hn)
     attach(skull, rig)
@@ -1938,7 +1952,8 @@ def main():
     px = np.dstack([px * 255, np.full((256, 256), 255.)])[::-1]
     horn_mat = finish_material(f"{MODEL}_horn", px, None, ())
 
-    add_mesh(ref, rig, f"{MODEL}_horns", horns_and_teeth(O), {"Head1": 1.0}, horn_mat)
+    horns, lower_teeth = horns_and_teeth(O)
+    add_mesh(ref, rig, f"{MODEL}_horns", horns, {"Head1": 1.0}, horn_mat)
     claws = []
     for n, (p, x) in tips.items():
         down = frame(n)[:, 1]
@@ -2116,17 +2131,26 @@ def main():
     gather(limb, ["Pelvis", "Spine4", *EXTRA])
     make_collision(scene, rig, cloud, horn_mat)
 
-    write_new(SOURCE / f"{MODEL}.qc", qc_player(O + [0, -5.0, 3.5]))
-    write_new(SOURCE / f"{MODEL}_big.qc", qc_big())
     write_new(SOURCE / f"{MODEL}_reference.smd", game_reference_smd(order))
     write_new(SOURCE / f"{MODEL}_sway.smd", sway_smd(order))
     write_new(LUA, lua_dragon())
     add_to_asset_list(parts)
+    posable = CFG.get("FACE") and "DRAGON_FACE" in globals()
+    if posable:
+        DRAGON_FACE.add(globals(), ref, rig, O, lower_teeth)
     if "PIECES" in globals():                                   # masks, armor ... attached in the GMod tab
         PIECES.add(globals(), ref, rig, rot, head, pos, to_units, joints)
 
+    faces = DRAGON_FACE.separate(MODEL, ref, scene) if posable else []
+    recipe = qc_player(O + [0, -5.0, 3.5])
+    if faces:
+        plain = f'$body "body" "{MODEL}_ref.smd"'
+        recipe = recipe.replace(plain, plain + "\n" + DRAGON_FACE.qc_block(MODEL, faces))
+    write_new(SOURCE / f"{MODEL}.qc", recipe)
+    write_new(SOURCE / f"{MODEL}_big.qc", qc_big(faces))
+
     total = 0
-    for ob in ref.objects:
+    for ob in [o for c in scene.collection.children if c.name in (f"{MODEL}_ref", f"{MODEL}_face") for o in c.objects]:
         ob.data.calc_loop_triangles()
         total += len(ob.data.loop_triangles)
     scene.vs.export_path = str(SOURCE)

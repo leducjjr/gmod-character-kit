@@ -20,6 +20,7 @@ for _stream in (sys.stdout, sys.stderr):
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import dragon_face  # noqa: E402
 import face  # noqa: E402
 import pieces  # noqa: E402
 import style  # noqa: E402
@@ -121,10 +122,12 @@ def main():
         clear_old_scenes()
         stage("Building the character")
         kind = {"PERSON": "make_person.py", "DRAGON": "make_dragon.py"}[cfg["kind"]]
-        space = runpy.run_path(str(HERE / kind), init_globals={"CFG": cfg["build"], "PIECES": pieces, "FACE": face, "STYLE": style})
+        space = runpy.run_path(str(HERE / kind), init_globals={"CFG": cfg["build"], "PIECES": pieces, "FACE": face, "DRAGON_FACE": dragon_face, "STYLE": style})
         root, addon = space["ROOT"], space["ADDON"]
         stage("Exporting")
         export(bpy.data.scenes[space["SCENE"]])
+        if "after_export" in space:
+            space["after_export"]()
         made = root / f'{cfg["build"]["MODEL"]}_built.blend'
         if made.exists():                                       # keep the earlier one with its files
             olds = sorted(root.glob("old_*"), key=lambda p: p.stat().st_mtime)
