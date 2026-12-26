@@ -48,7 +48,7 @@ The guide is text, six pictures and a short script at the bottom that remembers 
 
 Blender 5.3.1, MPFB 2.0.18, Blender Source Tools 3.4.3, Garry's Mod (December 2026), Windows 11. Other versions may work, but we have not tried them.
 
-The setup script has checked and updated a Windows 11 PC that already had most of this installed. It has not been tried on a brand-new PC yet, so the steps that download and install programs may need a hand. [The guide](https://leducjjr.github.io/gmod-character-kit/START%20HERE.html#setup) has the manual steps.
+The setup script has been run on two Windows 11 PCs. On one of them it installed Claude Desktop, MPFB, both Blender add-ons, and the clothes and skins from scratch. Steam and Blender were already on both, so installing those two has not been tried yet and may need a hand. [The guide](https://leducjjr.github.io/gmod-character-kit/START%20HERE.html#setup) has the manual steps.
 
 ## Licenses
 
