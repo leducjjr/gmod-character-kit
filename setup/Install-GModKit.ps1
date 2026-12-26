@@ -326,7 +326,7 @@ function Install-BlenderParts {
     $have = Test-Path -LiteralPath (Join-Path $env:APPDATA ('Blender Foundation/Blender/{0}.{1}/extensions/blender_org/mpfb' -f $blender.Version.Major, $blender.Version.Minor))
     if (-not $have) {
         Write-Host '  Getting MPFB from extensions.blender.org ...'
-        & $blender.Path --online-mode --command extension install --sync --enable mpfb | Out-Host
+        & $blender.Path --online-mode --command extension install --sync --enable mpfb | Where-Object { "$_" -notmatch '^PROGRESS' } | Out-Host
     }
 
     $packs = @()

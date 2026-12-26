@@ -1,5 +1,10 @@
 # What's new
 
+## Setup fix (December 26, 2026)
+
+- **RUN SETUP now installs the clothes and skins on a new PC.** It stopped with `AssetService has no attribute 'install_asset_pack_zip'`. If you saw that, get the kit again and run **RUN SETUP** once more. It keeps what is already installed.
+- The setup log no longer fills up with download progress.
+
 ## Kit 1.5.0 (December 25, 2026)
 
 - **The dragon's face can be posed.** 17 Face Poser sliders: roar, jaw, snarl, tongue, nostrils, brows, blink, squint and eye direction. He has eyelids now. Tested in the game.

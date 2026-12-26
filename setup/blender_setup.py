@@ -4,6 +4,7 @@ It skips anything that is already installed, never deletes anything, and never r
 Usage: blender --background --python-exit-code 1 --python blender_setup.py -- <kit setup folder> [asset pack zip ...]
 Each result is one line:  RESULT|<name>|<OK, SKIP or FAIL>|<details>
 """
+import shutil
 import sys
 import tomllib
 import traceback
@@ -86,6 +87,30 @@ def mpfb():
     return "OK", "version " + ".".join(map(str, numbers(found.bl_info["version"])))
 
 
+def unpack(path, home):
+    """Copy a pack into the MPFB library. Files that are already there stay as they are.
+
+    We do this ourselves because MPFB's own function for it differs between versions.
+    """
+    added, inside = 0, home.resolve()
+    with zipfile.ZipFile(path) as z:
+        names = [n for n in z.namelist() if not n.endswith("/")]
+        names.sort(key=lambda n: n.startswith("packs/"))         # the list goes last: it marks the pack as complete
+        for name in names:
+            target = (home / name).resolve()
+            if inside not in target.parents:
+                raise RuntimeError(f"unsafe file name in the zip: {name}")
+            if target.exists():
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            part = target.with_name(target.name + ".part")
+            with z.open(name) as source, open(part, "wb") as out:
+                shutil.copyfileobj(source, out)
+            part.rename(target)
+            added += 1
+    return added
+
+
 def pack(path):
     def work():
         if not path.exists():
@@ -94,18 +119,15 @@ def pack(path):
         if not installed("mpfb"):
             raise RuntimeError("needs MPFB, which is not installed yet")
         base = installed("mpfb").__name__
-        assets = import_module(base + ".services.assetservice").AssetService
         place = import_module(base + ".services.locationservice").LocationService
         home = Path(place.get_user_data())
         with zipfile.ZipFile(path) as z:
             lists = [n for n in z.namelist() if n.startswith("packs/") and n.endswith(".json")]
-        if lists and all((home / n).exists() for n in lists):
+        if not lists:
+            raise RuntimeError("this is not a MakeHuman asset pack")
+        if all((home / n).exists() for n in lists):
             return "SKIP", "already in the MPFB library"
-        home.mkdir(parents=True, exist_ok=True)
-        done = assets.install_asset_pack_zip(str(path), str(home), "BLOCK")
-        if not done[0]:
-            raise RuntimeError(f"MPFB refused the file ({done[1]})")
-        return "OK", "added to the MPFB library"
+        return "OK", f"added {unpack(path, home)} files to the MPFB library"
     return work
 
 

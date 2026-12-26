@@ -108,3 +108,8 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - An NPC version that fights or follows.
 - Cloth that swings, using jiggle bones. Coats are stiff today.
 - Close-up spawn icons.
+
+## Setup on a new PC
+
+- Test against the MPFB that **Blender downloads** from extensions.blender.org, not only the newest code on GitHub. Both can say 2.0.18 and still have different functions. Our setup used `AssetService.install_asset_pack_zip`, which the published version does not have yet. The script now unpacks asset packs itself. **[real PC]**
+- `extension install` prints thousands of `PROGRESS` lines. Filter them, or the useful part of the log is lost.
