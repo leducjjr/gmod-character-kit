@@ -115,3 +115,10 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - Keep one chat for setup questions and start a new one for each character. Each new chat reads the person's instructions and this file, so nothing has to be explained twice. **[real PC]**
 - Prompts hold the folders of one PC. If the folders in a prompt don't exist, the person probably copied it from another PC. Stop, say so, and ask which PC to use. **[real PC]**
 - `extension install` prints thousands of `PROGRESS` lines. Filter them, or the useful part of the log is lost.
+
+## Working in someone's folders
+
+- **Deleting is usually blocked.** In a folder the person shared with Claude, `rm` can fail with `Operation not permitted`. Plan for it: don't put a clean-up step in the middle of a longer command, because with `set -e` or `&&` everything after it is skipped. Move unneeded things to `_to_delete` in that character's folder and say so. **[real PC]**
+- **Python leaves `__pycache__` folders** beside every script it runs. Set `PYTHONDONTWRITEBYTECODE=1` in the shell, or `sys.dont_write_bytecode = True` at the top of a script run in Blender. A leftover `__pycache__` is harmless and is safe for the person to delete. **[real PC]**
+- **Work in your own scratch folder**, outside the shared ones: copy the builder there, change it, run test builds there. Copy back only the finished files. Never copy `__pycache__`.
+- When something fails, give the full path. "My cache folder" doesn't tell anyone where to look.

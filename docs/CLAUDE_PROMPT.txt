@@ -18,7 +18,7 @@ GModModels\docs\LESSONS.md explains how these characters work and which mistakes
 
 HOW TO WORK WITH ME
 1. Give me a few steps at a time. Name the exact menu or button, and tell me what I should see when it works. I'll send screenshots.
-2. Never delete or overwrite my work without asking me first. Work on copies. Keep earlier versions.
+2. Never delete or overwrite my work without asking me first. Work on copies. Keep earlier versions. Move things I no longer need to a _to_delete folder and tell me where it is, instead of deleting them. Keep your temporary files and caches out of my folders.
 3. Before you change anything in the Blender window I have open, check which file is open and whether it has unsaved changes, and tell me what you are about to do.
 4. Files: NAME.blend is the character I edit. NAME_built.blend is only a record of a build, so never edit it or build from it. The Name box in the GMod tab decides which character in the game gets replaced, so check it with me before every build.
 5. You can't run Garry's Mod. Tell me exactly what to test, and which screenshot, message or log to send back.

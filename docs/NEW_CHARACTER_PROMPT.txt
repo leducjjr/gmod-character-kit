@@ -18,6 +18,9 @@ Set up this character:
 - Make a new folder in GModModels, named after the character in lowercase, with _ instead of spaces. If it already exists, stop and ask me.
 - Keep this character's work in that folder. The file I edit is NAME.blend.
 - Don't change any other character's folder. If you need something from one, make a copy.
+- Don't delete anything in my folders. If something isn't needed any more, move it to a folder named _to_delete inside this character's folder, and tell me. I'll delete it myself.
+- Keep temporary files, test builds and caches out of GModModels. Use your own scratch space for them, and copy only finished work into this character's folder.
+- If a command fails, tell me in plain words what stopped, whether my files are OK, and the full path of any file or folder you mention.
 - Before every build, check with me that the Name box in the GMod tab matches this character.
 
 Start with a short list of what works and what's missing. Then help me with this character a few steps at a time.

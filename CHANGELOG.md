@@ -1,5 +1,9 @@
 # What's new
 
+## After 1.5.1
+
+- The prompts for Claude and `docs/LESSONS.md` now say how to handle temporary files and clean-up, after a chat was stopped by a folder it wasn't allowed to delete. Run **RUN SETUP** from the newest kit to refresh `LESSONS.md`.
+
 ## Kit 1.5.1 (December 26, 2026)
 
 The Blender add-on is still version 1.5.0, so there is nothing to update in Blender. This release fixes the setup and the guide.
