@@ -14,7 +14,7 @@ Make a person in Blender with sliders, dress them, and click one button to put t
 | Wondering what you can ask Claude for | [Real chats: how Freak and the dragon were made](https://leducjjr.github.io/gmod-character-kit/START%20HERE.html#chats) |
 | Updating from an older version | [`CHANGELOG.md`](CHANGELOG.md) |
 | A developer or an AI assistant | [`AGENTS.md`](AGENTS.md), then [`docs/LESSONS.md`](docs/LESSONS.md) |
-| Looking for a prompt for Claude | [`docs/CLAUDE_PROMPT.txt`](docs/CLAUDE_PROMPT.txt) |
+| Looking for a prompt for Claude | [`docs/CLAUDE_PROMPT.txt`](docs/CLAUDE_PROMPT.txt) for setting up, then [`docs/NEW_CHARACTER_PROMPT.txt`](docs/NEW_CHARACTER_PROMPT.txt) for each new character |
 
 ### If you open `docs/START HERE.html` here and see code
 

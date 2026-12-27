@@ -16,6 +16,7 @@
 build_log.txt
 setup_log_*.txt
 my_claude_prompt*.txt
+new_character_prompt*.txt
 ASSETS.csv
 old_*/
 dist/

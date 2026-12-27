@@ -1,0 +1,22 @@
+CHARACTER NAME: [type the name here]
+WHAT I WANT: [describe the character, or write "ask me questions"]
+
+I'm making a character for Garry's Mod with the GMod Character Kit. If you don't have access to these folders yet, please ask me for them:
+- C:\Users\[my Windows name]\GModModels (read and write)
+- C:\Program Files (x86)\Steam\steamapps\common\GarrysMod (read only)
+- C:\Users\[my Windows name]\AppData\Roaming\Blender Foundation\Blender\5.3\extensions\.user\blender_org\mpfb\data (read only)
+
+Then read these two files in GModModels and follow them:
+1. My instructions: the newest file whose name starts with my_claude_prompt
+2. Lessons about building characters: docs\LESSONS.md
+If you can't open folders in this chat, ask me to drag both files in.
+
+My instructions were written on the day I set up this PC, so parts of the installed list may be out of date. Test the connection to Blender yourself. If it doesn't answer, help me fix it.
+
+Set up this character:
+- Make a new folder in GModModels, named after the character in lowercase, with _ instead of spaces. If it already exists, stop and ask me.
+- Keep this character's work in that folder. The file I edit is NAME.blend.
+- Don't change any other character's folder. If you need something from one, make a copy.
+- Before every build, check with me that the Name box in the GMod tab matches this character.
+
+Start with a short list of what works and what's missing. Then help me with this character a few steps at a time.

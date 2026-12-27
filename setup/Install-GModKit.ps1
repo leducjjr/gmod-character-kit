@@ -440,6 +440,26 @@ function Read-Mouse {
     }
 }
 
+function Set-PromptPaths($Line, $Library, $Game) {
+    $Line = $Line.Replace('C:\Users\[my Windows name]\GModModels', $Models)
+    $Line = $Line.Replace('C:\Users\[my Windows name]\AppData\Roaming\Blender Foundation\Blender\5.3\extensions\.user\blender_org\mpfb\data', $Library)
+    if ($Game) { $Line = $Line.Replace('C:\Program Files (x86)\Steam\steamapps\common\GarrysMod', $Game) }
+    $Line
+}
+
+# The prompt for each new character. An existing one is kept, because people edit it.
+function New-CharacterPrompt($Library, $Game) {
+    $template = Join-Path $Kit 'docs/NEW_CHARACTER_PROMPT.txt'
+    if (-not (Test-Path -LiteralPath $template)) { return }
+    $file = Join-Path $Models 'new_character_prompt.txt'
+    if (Test-Path -LiteralPath $file) { Write-Host '  Kept your own new_character_prompt.txt'; return }
+    $lines = foreach ($line in Get-Content -LiteralPath $template -Encoding UTF8) { Set-PromptPaths $line $Library $Game }
+    try { $lines | Set-Content -LiteralPath $file -Encoding UTF8 -ErrorAction Stop }
+    catch { Write-Host "  Could not save it: $($_.Exception.Message)" -ForegroundColor Red; return }
+    Write-Host "  Saved: $file" -ForegroundColor Green
+    Write-Host '  Use that one later: start a new chat for each new character and paste it in.'
+}
+
 function New-ClaudePrompt {
     $template = Join-Path $Kit 'docs/CLAUDE_PROMPT.txt'
     if (-not (Test-Path -LiteralPath $template)) { return }
@@ -461,12 +481,7 @@ function New-ClaudePrompt {
         elseif ($line.StartsWith('- Mouse: ')) { "- Mouse: $mouse" }
         elseif ($line.StartsWith('- Nickname ')) { "- Nickname used in the game's folders: xmodels, unless I changed it in the GMod Character Builder's preferences" }
         elseif ($line.StartsWith('- Installed: ')) { "- Installed: $(Get-InstalledDetails $blender). $gameText" }
-        else {
-            $line = $line.Replace('C:\Users\[my Windows name]\GModModels', $Models)
-            $line = $line.Replace('C:\Users\[my Windows name]\AppData\Roaming\Blender Foundation\Blender\5.3\extensions\.user\blender_org\mpfb\data', $library)
-            if ($game) { $line = $line.Replace('C:\Program Files (x86)\Steam\steamapps\common\GarrysMod', $game) }
-            $line
-        }
+        else { Set-PromptPaths $line $library $game }
     }
     $file = Join-Path $Models 'my_claude_prompt.txt'
     if (Test-Path -LiteralPath $file) { $file = Join-Path $Models ('my_claude_prompt_{0}.txt' -f (Get-Date -Format 'yyyy-MM-dd_HHmmss')) }
@@ -476,9 +491,10 @@ function New-ClaudePrompt {
     $copied = $false
     try { ($lines -join "`r`n") | Set-Clipboard -ErrorAction Stop; $copied = $true } catch { Write-Verbose 'No clipboard' }
     Write-Host "  Saved: $file" -ForegroundColor Green
-    if ($copied) { Write-Host '  It is also copied. In Claude Desktop, start a new chat, click the message box and press Ctrl+V.' -ForegroundColor Green }
+    if ($copied) { Write-Host '  This one is also copied. In Claude Desktop, start a new chat, click the message box and press Ctrl+V.' -ForegroundColor Green }
     else { Write-Host '  In the window that opens, press Ctrl+A and Ctrl+C. Then paste it into a new chat in Claude Desktop.' }
-    Write-Host '  It has your Windows user name in it, so send it only to Claude.'
+    New-CharacterPrompt $library $game
+    Write-Host '  Both have your Windows user name in them, so send them only to Claude.'
     try { Start-Process notepad.exe -ArgumentList ('"{0}"' -f $file) -ErrorAction Stop } catch { Write-Verbose 'Could not open Notepad' }
 }
 
