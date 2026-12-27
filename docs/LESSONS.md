@@ -2,7 +2,7 @@
 
 Read this before changing the builder or making a new kind of character. It is written for developers and AI assistants. Each point cost someone a failed build, a black face or a mangled ragdoll.
 
-**How sure is each point?** Points marked **[game]** were seen working (or failing) in Garry's Mod. Points marked **[test]** passed automated builds with a stand-in compiler. Points marked **[unsure]** are our best explanation, not proven.
+**How sure is each point?** Points marked **[game]** were seen working (or failing) in Garry's Mod. Points marked **[test]** passed automated builds with a stand-in compiler. Points marked **[unsure]** are our best explanation, not proven. Points marked **[real PC]** happened while setting up or using the kit on someone's PC.
 
 Tested with Blender 5.3.1, MPFB 2.0.18, Blender Source Tools 3.4.3 and the `studiomdl.exe` that ships with Garry's Mod, December 2026.
 
@@ -28,6 +28,10 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - One `.mdl` can be both playermodel and ragdoll. Use one convex shape per ragdoll part, plus `$jointconstrain` limits. **[game]**
 - A double-size creature needs two models: a normal-size one to play as, scaled up by Lua, and a full-size ragdoll to spawn. **[game]**
 - Extra Lua per character must use its own marker name. Two dragons sharing one marker stopped the first one's wings from flapping. **[game]**
+- **Extra bones (wings, tails) go last in the bone list.** `reference_smd()` numbers only the standard bones. If extra bones sit between them, every number after them shifts and some are used twice. It still compiles without an error, but in the game the fingers become long spikes and an arm can stretch. **[game]** Putting the extra bones last fixed the numbers. **[test]**
+- Check the skeleton before compiling: `<model>_reference.smd` and `<model>_ref.smd` need the same bone names, numbers and parents, and no number twice. Also compare each bone's position relative to its parent. Working characters differ by less than 3 units; the broken one was off by up to 20. `check_skeleton()` in `make_angel.py` (from builder 1.6.1) checks names, numbers and parents, and stops the build. **[test]**
+- `ManipulateBoneAngles` turns a bone in its own axes. A wing can be animated in Blender, saved as a table of angles per bone, and played back from Lua. Point each wing bone's Z axis along the swing axis, so most of the turn is yaw and the angles don't flip. **[game]**
+- To fold wings, give the feathers their own fan bones along the wing arm. The angel uses 3 arm bones and 7 fan bones per wing. **[game]**
 
 ## 3. Skin and clothes
 
@@ -38,6 +42,7 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - Textures of 1024 are enough for clothes. Use 2048 to 4096 only for skin with tattoos or scars.
 - `.vtf` files are written directly with numpy (DXT1, DXT5, BGR888), so no extra texture tool is needed. **[game]**
 - Gold, silver and leather looks need `$phong` and `$envmap`, and shine needs a normal map. If something should look matte, leave these out.
+- Thin cloth doesn't need a Solidify modifier, because `$nocull` shows both sides. Solidify doubled a hood and pushed the character over the triangle limit. **[test]**
 
 ## 4. Faces that Face Poser can move
 
@@ -55,6 +60,7 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - Paint an eyelid while it is shut, then fold it away. Painted while folded, its scales come out squashed.
 - `$scale` in a recipe is not proven to scale face movement. For a double-size model with a face, write double-size `.smd` and `.vta` files and leave `$scale` out. The compiler's volumes were then exactly 8 times larger. **[game]**
 - Beards tear at the lips unless their movement is smoothed over neighbouring points.
+- A resting expression (such as sad) can be built into the face. Then weaken the sliders that repeat it, or a blink closes the eyes too far. A slider with negative strengths can undo the expression (`less_sad`). **[test]**
 - The game looks for `jaw_drop`, `left_part`, `right_part`, `left_mouth_drop` and `right_mouth_drop` when a player talks (seen in its Lua). A slider named `blink` probably drives automatic blinking. **[unsure]**
 
 ## 5. The "Dark ink" look
@@ -74,6 +80,7 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - A library zip has `packs/<name>.json` and folders such as `clothes/`, `hair/` and `skins/` at its top level.
 - Our items carry a `gmod.json` next to the texture. It tells the builder the kind, finish, texture size, maker and license.
 - "Fit to body is enabled, but active object is not a base mesh" means the open file has no editable MPFB body. It is usually a `_built` file.
+- MPFB's age slider starts mixing in child shapes below 0.5. Use 0.5 for a young adult.
 
 ## 7. Working safely with files
 
@@ -84,6 +91,8 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - A dragon's `.blend` shows only the plain person it is made from. Say so wherever the file is offered, or people think they have the wrong one.
 - `Unable to pack file` and `Keeping packed image` in a build log are harmless when a shared character is built. Its pictures are inside the file, and Blender only fails to find newer copies. **[game]**
 - A character file from another PC remembers that PC's folders. The builder looks for the same item in the local MPFB folder.
+- Materials in the open file can already have the names the build needs. Blender then adds `.001` to the new ones. Rename the old ones in the temporary copy first. **[test]**
+- "... has no color texture" on an angel means she was built as a Person, usually because an older builder is still installed. Check that **Make a** lists **Angel** (from builder 1.6.1). Don't add a texture.
 - Install add-on updates over the old version, then restart Blender. Otherwise parts of the old code stay loaded.
 - `winget list` does not always know about programs installed another way. It missed a Claude Desktop that was in use, so the setup script checks the Start menu and installed apps too.
 - Garry's Mod must be closed while installing, and restarted to notice new models.
@@ -108,6 +117,11 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - An NPC version that fights or follows.
 - Cloth that swings, using jiggle bones. Coats are stiff today.
 - Close-up spawn icons.
+
+## Add-on items (halo)
+
+- An item that follows the head can be drawn from Lua with `render.StartBeam` at the head bone. It needs no model and fits any character with a `ValveBiped.Bip01_Head1` bone. **[game]**
+- The game's own E key only reaches about 80 units from the eyes, and in third person the crosshair is not where the character looks. Small items on the floor need their own, longer pickup check and an on-screen hint. **[game]**
 
 ## Setup on a new PC
 
