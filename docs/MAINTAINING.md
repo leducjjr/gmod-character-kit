@@ -15,10 +15,20 @@
 GitHub refuses files over 100 MB and warns above 50 MB. The clothing pack and starter characters are attached to a [Release](../../../releases) instead of being committed:
 
 ```
-gh release create v1.5.1 gmod_character_builder_1.5.0.zip xmodels_freak_pack.zip freak.blend freak_wanderer.blend dragon.blend ninja_mouse_mask.blend --title "Kit 1.5.1" --notes "What changed"
+gh release create v1.9.0 gmod_character_builder_1.9.0.zip xmodels_freak_pack.zip freak.blend freak_wanderer.blend dragon.blend angelfoyer.blend ninja_mouse_mask.blend xmodels_halo.zip --title "Kit 1.9.0" --notes "What changed"
 ```
 
-Attach **all** the files to every new Release, even the ones that did not change, and wait for every upload to finish before publishing. The guide links to the newest Release, so a missing file becomes a broken link. The builder zip is a copy of `setup/gmod_character_builder.zip` with the version in its name.
+Attach **all** the files to every new Release, even the ones that did not change, and wait for every upload to finish before publishing. The guide links to the newest Release, so a missing file becomes a broken link. The builder zip is a copy of `setup/gmod_character_builder.zip` with the version in its name. `tools/pack_addon.py` also makes `xmodels_halo.zip`.
+
+From 1.9.0, the kit and the Blender add-on share one version number.
+
+## Adding an item for the game
+
+1. Put its add-on folder in `addon/gmod_character_builder/items/`, for example `items/xmodels_crown/`.
+2. Add it to `ITEMS` near the top of `__init__.py`. That makes its button.
+3. Write its install steps in `docs/items/xmodels_crown.txt`.
+4. Give every hook, timer, console command and setting its own prefix, so two items can't switch each other off.
+5. Much of the halo's code (picking up, the hint, the right-click menu, settings and saving) is not about halos. Move it into a shared part when the second item arrives, and give items slots (head, face, back, hands).
 
 ## Before every commit
 

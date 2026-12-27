@@ -1,7 +1,7 @@
 """Build a character without Garry's Mod, to catch mistakes before a real test in the game.
 
 Needs:  pip install bpy numpy      (a Python that matches your Blender version)
-Run:    python tests/test_build.py character.blend [--style DARK] [--dragon] [--no-face]
+Run:    python tests/test_build.py character.blend [--style DARK] [--dragon | --angel] [--no-face]
 Everything is written to a temporary home folder, so your own GModModels folder is not touched.
 """
 import argparse
@@ -19,6 +19,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("blend", type=Path)
 ap.add_argument("--style", choices=("NORMAL", "DARK"), default="NORMAL")
 ap.add_argument("--dragon", action="store_true")
+ap.add_argument("--angel", action="store_true", help="for angelfoyer.blend and files made from it")
 ap.add_argument("--no-face", action="store_true", help="turn Posable face off")
 opt = ap.parse_args()
 blend = opt.blend.resolve()
@@ -36,9 +37,9 @@ bpy.utils.user_resource("EXTENSIONS")                          # settle Blender'
 os.environ["HOME"] = os.environ["USERPROFILE"] = str(work)      # the builder writes to ~/GModModels
 bpy.ops.preferences.addon_enable(module="io_scene_valvesource")
 bpy.ops.wm.open_mainfile(filepath=str(blend))
-cfg = {"kind": "DRAGON" if opt.dragon else "PERSON", "game": str(game), "result": str(work / "result.json"),
+cfg = {"kind": "DRAGON" if opt.dragon else "ANGEL" if opt.angel else "PERSON", "game": str(game), "result": str(work / "result.json"),
        "compiler": [sys.executable, str(ROOT / "tests" / "fake_studiomdl.py")],
-       "build": {"AUTHOR": "test", "MODEL": "test_character", "TITLE": "Test", "FEMALE": False, "FACE": not opt.no_face, "STYLE": opt.style}}
+       "build": {"AUTHOR": "test", "MODEL": "test_character", "TITLE": "Test", "FEMALE": opt.angel, "FACE": not opt.no_face, "STYLE": opt.style}}
 (work / "config.json").write_text(json.dumps(cfg))
 sys.argv = ["blender", "--", str(work / "config.json")]
 runpy.run_path(str(ROOT / "addon" / "gmod_character_builder" / "worker.py"), run_name="__main__")

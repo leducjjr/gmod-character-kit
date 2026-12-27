@@ -1,8 +1,15 @@
 # What's new
 
-## After 1.5.1
+## Kit 1.9.0 (December 26, 2026)
 
-- The prompts for Claude and `docs/LESSONS.md` now say how to handle temporary files and clean-up, after a chat was stopped by a folder it wasn't allowed to delete. Run **RUN SETUP** from the newest kit to refresh `LESSONS.md`.
+- **Meet Angelfoyer, an angel.** She is twice as tall as a player. Her wings fold on the ground and flap in the air, her robe swings, and her hood goes up and down. She has 31 Face Poser sliders. Open `angelfoyer.blend`, set **Make a** to **Angel** and build.
+- **A halo that any character can wear.** Click **Add Halo to the game** in the GMod tab. In the game, hold Q and look under **Entities > xmodels**, then press E to put it on. You can change its size, height, tilt, glow and color. Friends can install `xmodels_halo.zip` without Blender.
+- The guide shows how to use both.
+- The prompts for Claude and `docs/LESSONS.md` say how to handle temporary files and clean-up, after a chat was stopped by a folder it wasn't allowed to delete.
+- For developers: `make_angel.py`, an `items` folder for more things to wear, an `--angel` test option, tests for the game scripts, and new lessons about wings, swinging cloth and clothes that go on and off.
+- The kit and the Blender add-on now share one version number. Freak and the dragon are built the same way as in 1.5.0.
+
+**To update:** install the new `gmod_character_builder` zip in Blender, then restart Blender. Your character files don't need to change. Run **RUN SETUP** from the newest kit to refresh `LESSONS.md` as well.
 
 ## Kit 1.5.1 (December 26, 2026)
 

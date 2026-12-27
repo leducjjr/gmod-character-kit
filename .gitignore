@@ -26,3 +26,6 @@ __pycache__/
 *.key
 desktop.ini
 Thumbs.db
+
+# The halo is our own work and small
+!addon/gmod_character_builder/items/**/*.vtf

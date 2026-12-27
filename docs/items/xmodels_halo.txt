@@ -1,0 +1,19 @@
+Halo - a glowing halo for any character in Garry's Mod
+
+INSTALL
+1. Quit Garry's Mod.
+2. In Steam, right-click Garry's Mod > Manage > Browse local files.
+3. Open the "garrysmod" folder, then "addons".
+4. Copy the "xmodels_halo" folder into "addons".
+
+USE
+Pick it up:      hold Q > Entities > xmodels > Halo. Then walk up, look at it and press E.
+On or off:       type  xmodels_halo  in the console.
+With a key:      type  bind h xmodels_halo  in the console, then press H.
+Ragdoll or NPC:  hold C, right-click it > Put on halo / Take off halo.
+Settings:        hold Q > Utilities > xmodels > Halo (size, height, tilt, glow, color).
+
+You don't see your own halo in first person. In multiplayer, everyone needs to install it to see it.
+
+CREDITS
+Code and textures made for this add-on. Nothing was downloaded.

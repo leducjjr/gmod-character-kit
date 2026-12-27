@@ -4,7 +4,9 @@ Make a person in Blender with sliders, dress them, and click one button to put t
 
 <img src="docs/images/dragon.jpg" height="280" alt="A red and black dragon warrior with huge wings, in Garry's Mod"> <img src="docs/images/freak.jpg" height="280" alt="Freak, a bearded man in a torn T-shirt drawn with bold ink shadows, in Garry's Mod">
 
-*Both made with this kit and photographed in the game: the dragon, and Freak with the Dark ink look.*
+<img src="docs/images/angel.jpg" height="280" alt="An angel with white wings, a blue hooded robe and bronze armor"> <img src="docs/images/halo.jpg" height="280" alt="Freak in Garry's Mod with a glowing halo over his head">
+
+*All made with this kit. The dragon, Freak with the Dark ink look, and Freak wearing the halo were photographed in the game. The angel is shown in Blender.*
 
 ## Start here
 
@@ -23,12 +25,12 @@ Nothing is wrong with the file. It is the same guide as [the web page](https://l
 - **To read it online:** use [the web page](https://leducjjr.github.io/gmod-character-kit/).
 - **To keep a copy:** click **Download raw file**, the small arrow pointing down into a tray at the top right of the code. Then double-click the downloaded file, and it opens in your browser.
 
-The guide is text, six pictures and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
+The guide is text, some pictures and a short script at the bottom that remembers your ticked boxes and runs the **Copy** buttons. It installs nothing and sends nothing anywhere.
 
 ## Quick setup on Windows
 
 1. Download this repository as a zip (**Code > Download ZIP**) and extract it.
-2. From **Releases**, download `xmodels_freak_pack.zip` into the `setup` folder. For the starter characters, put `freak.blend`, `freak_wanderer.blend` and `dragon.blend` in a new folder named `characters`. (The dragon looks like an ordinary man until you build him.)
+2. From **Releases**, download `xmodels_freak_pack.zip` into the `setup` folder. For the starter characters, put `freak.blend`, `freak_wanderer.blend`, `dragon.blend` and `angelfoyer.blend` in a new folder named `characters`. (The dragon looks like an ordinary man until you build him.)
 3. Double-click `RUN SETUP.cmd`. It asks before installing anything.
 
 `CHECK SETUP.cmd` shows what is ready and what is missing, without installing anything. It can also write a ready-to-paste prompt for Claude, with your PC's details filled in.
@@ -38,7 +40,9 @@ The guide is text, six pictures and a short script at the bottom that remembers 
 <img src="docs/images/gmod_tab.png" width="260" align="right" alt="The GMod tab in Blender, with its buttons numbered">
 
 - **GMod Character Builder**, a Blender add-on: skeleton, weights, hidden-skin removal, textures, compile, install, zip for friends.
-- **Posable faces**: 30 sliders for the game's Face Poser for any MPFB person, and 17 for the dragon, including a roar.
+- **Posable faces**: 30 sliders for the game's Face Poser for any MPFB person, 31 for the angel, and 17 for the dragon, including a roar.
+- **Angelfoyer**, a double-size angel with folding wings, a hood that goes up and down, and a robe that swings.
+- **A halo any character can wear**: one button adds it to the game. It works on players, ragdolls and NPCs.
 - **Dark ink**: painted black shadows and an ink outline at one click.
 - **Extra pieces**: masks, armor and weapons that ride on one body part.
 - **Setup script** for a new PC, and a build test that runs without the game.

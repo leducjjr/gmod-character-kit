@@ -121,8 +121,8 @@ def main():
             bpy.ops.preferences.addon_enable(module="io_scene_valvesource")
         clear_old_scenes()
         stage("Building the character")
-        kind = {"PERSON": "make_person.py", "DRAGON": "make_dragon.py"}[cfg["kind"]]
-        space = runpy.run_path(str(HERE / kind), init_globals={"CFG": cfg["build"], "PIECES": pieces, "FACE": face, "DRAGON_FACE": dragon_face, "STYLE": style})
+        kind = {"PERSON": "make_person.py", "DRAGON": "make_dragon.py", "ANGEL": "make_angel.py"}[cfg["kind"]]
+        space = runpy.run_path(str(HERE / kind), init_globals={"CFG": cfg["build"], "PIECES": pieces, "FACE": face, "DRAGON_FACE": dragon_face, "STYLE": style, "HERE_DIR": str(HERE)})
         root, addon = space["ROOT"], space["ADDON"]
         stage("Exporting")
         export(bpy.data.scenes[space["SCENE"]])

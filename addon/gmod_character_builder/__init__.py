@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 HOME = Path.home() / "GModModels"
 JOB = {}                        # the build that is running, if any
 STATE = {"text": "", "error": "", "log": "", "folder": ""}
+ITEMS = {"xmodels_halo": ("Halo", "halo")}       # folder in items/ and in the game: (name on the button, folder in GModModels)
 
 
 # ------------------------------------------------------------ finding things
@@ -95,6 +96,10 @@ def problems(context):
                    if Path(bpy.data.filepath).stem.endswith("_built") else "Make a person, then click Get person ready")
     elif s.kind == "DRAGON" and not (suit and shoes):
         out.append("A dragon needs a casualsuit and shoes")
+    elif s.kind == "ANGEL" and "Angel.wings" not in context.scene.objects:
+        out.append("This file has no angel wings")
+    elif s.kind == "PERSON" and "Angel.wings" in context.scene.objects:
+        out.append("This is an angel: set Make a to Angel")
     elif any(not c.material_slots or not c.material_slots[0].material
              for c in rig.children_recursive if c.type == "MESH" and not c.get("gmod_bone")):
         out.append("Load a skin for the person in MPFB")
@@ -111,7 +116,8 @@ def problems(context):
 class GMB_Settings(bpy.types.PropertyGroup):
     name: StringProperty(name="Name", description="Shown in the game's player model menu. Leave empty to use the file name")
     kind: EnumProperty(name="Make a", items=(("PERSON", "Person", "A normal-size playermodel and ragdoll"),
-                                             ("DRAGON", "Dragon", "A double-size ninja dragon with wings and a tail")))
+                                             ("DRAGON", "Dragon", "A double-size ninja dragon with wings and a tail"),
+                                             ("ANGEL", "Angel", "A double-size angel with folding wings. The file must have the angel's robe and wings in it")))
     female: BoolProperty(name="Female animations", description="Use the game's female walk and poses")
     face: BoolProperty(name="Posable face", default=True, description="Adds facial movement for the Face Poser tool. A person must be made in MPFB; the dragon has his own set of sliders")
     style: EnumProperty(name="Look", items=(("NORMAL", "Normal", "Use the textures as they are"),
@@ -297,6 +303,45 @@ class GMB_OT_build(bpy.types.Operator):
         return {"FINISHED"}
 
 
+def same_files(a, b):
+    return all((b / f.relative_to(a)).is_file() and (b / f.relative_to(a)).read_bytes() == f.read_bytes() for f in a.rglob("*") if f.is_file())
+
+
+class GMB_OT_item(bpy.types.Operator):
+    bl_idname = "gmod_builder.item"
+    bl_label = "Add to the game"
+    bl_description = "Copies this item into Garry's Mod, so that any character can wear it"
+    item: StringProperty()
+
+    @classmethod
+    def poll(cls, context):
+        return not JOB and is_game(prefs().game)
+
+    def execute(self, context):
+        if self.item not in ITEMS:
+            return {"CANCELLED"}
+        title, folder = ITEMS[self.item]
+        source, target = HERE / "items" / self.item, Path(prefs().game) / "garrysmod" / "addons" / self.item
+        if target.is_dir() and same_files(source, target):
+            self.report({"INFO"}, f"{title} is already in the game")
+            return {"FINISHED"}
+        if game_running():
+            self.report({"ERROR"}, "Quit Garry's Mod first, then try again")
+            return {"CANCELLED"}
+        try:
+            if target.exists():                                 # keep a copy of the version that is about to be replaced
+                n = 1
+                while (HOME / folder / f"old_{n}").exists():
+                    n += 1
+                shutil.copytree(target, HOME / folder / f"old_{n}" / self.item)
+            shutil.copytree(source, target, dirs_exist_ok=True)
+        except OSError as e:
+            self.report({"ERROR"}, f"Could not copy {title}: {e}")
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"{title} is in the game! Start Garry's Mod to try it")
+        return {"FINISHED"}
+
+
 class GMB_OT_play(bpy.types.Operator):
     bl_idname = "gmod_builder.play"
     bl_label = "Play Garry's Mod"
@@ -400,10 +445,10 @@ class GMB_PT_panel(bpy.types.Panel):
         if not s.name.strip() and shown_name(context):
             box.label(text=f"Will be called: {shown_name(context)}")
         box.prop(s, "kind", expand=False)
-        if s.kind == "PERSON":
+        if s.kind != "DRAGON":
             box.prop(s, "style")
         box.prop(s, "face")
-        if s.kind == "PERSON":
+        if s.kind != "DRAGON":
             box.prop(s, "female")
         box = layout.box()
         box.label(text="Extra pieces (optional)")
@@ -431,11 +476,15 @@ class GMB_PT_panel(bpy.types.Panel):
             box.operator("gmod_builder.log", icon="TEXT")
         layout.operator("gmod_builder.play", icon="GHOST_ENABLED")
         layout.operator("gmod_builder.share", icon="PACKAGE")
+        box = layout.box()
+        box.label(text="Items any character can wear")
+        for item, (title, _) in ITEMS.items():
+            box.operator("gmod_builder.item", text=f"Add {title} to the game", icon="ADD").item = item
         if not is_game(prefs().game):
             layout.prop(prefs(), "game")
 
 
-CLASSES = (GMB_Settings, GMB_Preferences, GMB_OT_ready, GMB_OT_attach, GMB_OT_detach, GMB_OT_build, GMB_OT_play, GMB_OT_share, GMB_OT_log, GMB_PT_panel)
+CLASSES = (GMB_Settings, GMB_Preferences, GMB_OT_ready, GMB_OT_attach, GMB_OT_detach, GMB_OT_build, GMB_OT_item, GMB_OT_play, GMB_OT_share, GMB_OT_log, GMB_PT_panel)
 
 
 def look_for_game():
