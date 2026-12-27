@@ -1,16 +1,14 @@
 """GMod Character Builder: one button from an MPFB person to a character in Garry's Mod."""
-import csv
 import json
 import os
 import re
 import shutil
 import subprocess
 import tempfile
-import zipfile
 from pathlib import Path
 
 import bpy
-from . import pieces
+from . import pieces, share
 from bpy.props import BoolProperty, EnumProperty, PointerProperty, StringProperty
 
 HERE = Path(__file__).resolve().parent
@@ -122,6 +120,7 @@ class GMB_Settings(bpy.types.PropertyGroup):
     face: BoolProperty(name="Posable face", default=True, description="Adds facial movement for the Face Poser tool. A person must be made in MPFB; the dragon has his own set of sliders")
     style: EnumProperty(name="Look", items=(("NORMAL", "Normal", "Use the textures as they are"),
                                             ("DARK", "Dark ink", "Painted black shadows, muted colors and an ink outline")))
+    editable: BoolProperty(name="Include the editable file", description="For other modders: adds a copy of your .blend file, without your Windows name and folders")
     where: EnumProperty(name="Attach to", items=[(k, n, "") for k, n in (
         ("HEAD", "Head"), ("CHEST", "Chest and back"), ("HIPS", "Hips"), ("L_HAND", "Left hand"), ("R_HAND", "Right hand"),
         ("L_ARM", "Left upper arm"), ("R_ARM", "Right upper arm"), ("L_FOREARM", "Left forearm"), ("R_FOREARM", "Right forearm"),
@@ -249,7 +248,10 @@ def watch():
             res = {"ok": False, "error": "Blender closed before finishing. Open the log for details."}
         JOB["file"].close()
         shutil.rmtree(Path(JOB["result"]).parent, ignore_errors=True)
-        STATE["text"] = f"{JOB['title']} is in the game!" if res["ok"] else ""
+        STATE["text"] = JOB.get("good") or f"{JOB['title']} is in the game!" if res["ok"] else ""
+        STATE["warn"] = "  ".join(res.get("warn", []))
+        if res.get("folder"):
+            bpy.ops.wm.path_open(filepath=res["folder"])
         STATE["error"] = "" if res["ok"] else res["error"]
         STATE["done"] = JOB["title"] if res["ok"] else ""
         JOB.clear()
@@ -298,7 +300,7 @@ class GMB_OT_build(bpy.types.Operator):
         proc = subprocess.Popen([bpy.app.binary_path, "--background", str(copy), "--python", str(HERE / "worker.py"), "--",
                                  str(tmp / "config.json")], stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **flags)
         JOB.update(proc=proc, result=cfg["result"], title=title, file=f)
-        STATE.update(text="Starting ...", error="", log=str(log), folder=str(root), done="")
+        STATE.update(text="Starting ...", error="", log=str(log), folder=str(root), done="", warn="")
         bpy.app.timers.register(watch, first_interval=0.5)
         return {"FINISHED"}
 
@@ -351,25 +353,31 @@ class GMB_OT_play(bpy.types.Operator):
         return {"FINISHED"}
 
 
-HOW_TO = """{title} - a character for Garry's Mod
+def finished(context):
+    """The character named in the Name box: (id, title, author, its add-on folder), or None if it isn't built yet."""
+    mid, author = model_id(shown_name(context)), model_id(prefs().author) or "xmodels"
+    addon = HOME / mid / "addon" / f"{author}_{mid}"
+    return (mid, shown_name(context), author, addon) if mid and (addon / "models").exists() else None
 
-INSTALL
-1. Quit Garry's Mod.
-2. In Steam, right-click Garry's Mod > Manage > Browse local files.
-3. Open the "garrysmod" folder, then "addons".
-4. Drag the "{addon}" folder from this zip into "addons".
 
-PLAY
-1. Start a Sandbox game, hold C and click Player Model.
-2. Pick {title} under "{author}".
-3. Press ` to open the console, type kill and press Enter. Close it and left-click to respawn.
-
-SPAWN AS A RAGDOLL
-Hold Q. On the left, open "Addon Spawnlists" and click "{author}", then click {title}.
-Or type this in the console: gm_spawn models/{author}/{ragdoll}.mdl
-
-In multiplayer, everyone needs to install it to see it.
-"""
+def start_share(task, good, extra=None):
+    """Run share.py in a hidden Blender and follow it like a build."""
+    mid, title, author, addon = finished(bpy.context)
+    tmp = Path(tempfile.mkdtemp(prefix="gmod_"))
+    cfg = {"task": task, "result": str(tmp / "result.json"), "home": str(HOME), "mid": mid, "title": title, "author": author, "addon": str(addon), "game": prefs().game}
+    if task == "editable":
+        cfg["blend"] = str(tmp / "character.blend")
+        cfg["names"] = [Path.home().name, os.environ.get("USERNAME", ""), os.environ.get("COMPUTERNAME", "")]
+        bpy.ops.wm.save_as_mainfile(filepath=cfg["blend"], copy=True)
+    (tmp / "config.json").write_text(json.dumps({**cfg, **(extra or {})}), encoding="utf-8")
+    log = HOME / mid / "share_log.txt"
+    f = open(log, "w", encoding="utf-8", errors="replace")
+    flags = {"creationflags": 0x08000000} if os.name == "nt" else {}
+    proc = subprocess.Popen([bpy.app.binary_path, "--background", "--disable-autoexec", "--python", str(HERE / "share.py"), "--", str(tmp / "config.json")],
+                            stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **flags)
+    JOB.update(proc=proc, result=cfg["result"], title=title, file=f, good=good)
+    STATE.update(text="Starting ...", error="", log=str(log), folder=str(HOME / mid), done="", warn="")
+    bpy.app.timers.register(watch, first_interval=0.5)
 
 
 class GMB_OT_share(bpy.types.Operator):
@@ -377,33 +385,47 @@ class GMB_OT_share(bpy.types.Operator):
     bl_label = "Make a zip to share"
     bl_description = "Zips the finished character with instructions and credits"
 
+    @classmethod
+    def poll(cls, context):
+        return not JOB
+
     def execute(self, context):
-        mid, author = model_id(shown_name(context)), model_id(prefs().author) or "xmodels"
-        addon = HOME / mid / "addon" / f"{author}_{mid}"
-        if not (addon / "models").exists():
+        done = finished(context)
+        if not done:
             self.report({"ERROR"}, "Build this character first")
             return {"CANCELLED"}
-        rows = []
-        if (HOME / "ASSETS.csv").exists():
-            with open(HOME / "ASSETS.csv", encoding="utf-8", newline="") as f:
-                rows = [r for r in csv.reader(f) if r and r[0] == mid]
-        check = [r[1] for r in rows if "CHECK" in r[3]]
-        big = (addon / "models" / author / f"{mid}_big.mdl").exists()
-        text = HOW_TO.format(title=shown_name(context), addon=addon.name, author=author, ragdoll=mid + ("_big" if big else ""))
-        credit = "Made with MPFB / MakeHuman.\n\n" + "\n".join(f"{r[1]}: {r[3]} ({r[5]})" for r in rows)
-        out = HOME / "share"
-        out.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(out / f"{mid}.zip", "w", zipfile.ZIP_DEFLATED) as z:
-            for f in sorted(addon.rglob("*")):
-                if f.is_file():
-                    z.write(f, Path(addon.name) / f.relative_to(addon))
-            z.writestr("HOW TO INSTALL.txt", text.replace("\n", "\r\n"))
-            z.writestr("CREDITS.txt", credit.replace("\n", "\r\n"))
-        bpy.ops.wm.path_open(filepath=str(out))
+        mid, title, author, addon = done
+        if context.scene.gmod_builder.editable:
+            if not person()[0]:
+                self.report({"ERROR"}, "Open the editable file first: the one without _built in its name")
+                return {"CANCELLED"}
+            start_share("editable", f"Saved {mid}_editable.zip")
+            return {"FINISHED"}
+        rows = share.asset_rows(HOME, mid)
+        share.make_zip(HOME / "share" / f"{mid}.zip", addon, mid, title, author, rows)
+        bpy.ops.wm.path_open(filepath=str(HOME / "share"))
+        check = share.unknown_licenses(rows)
         if check:
             self.report({"WARNING"}, "Look up the license before sharing: " + ", ".join(check))
         else:
             self.report({"INFO"}, f"Saved {mid}.zip")
+        return {"FINISHED"}
+
+
+class GMB_OT_workshop(bpy.types.Operator):
+    bl_idname = "gmod_builder.workshop"
+    bl_label = "Get ready for Workshop"
+    bl_description = "Makes the picture and the files for the Steam Workshop. It does not upload anything"
+
+    @classmethod
+    def poll(cls, context):
+        return not JOB and is_game(prefs().game)
+
+    def execute(self, context):
+        if not finished(context):
+            self.report({"ERROR"}, "Build this character first")
+            return {"CANCELLED"}
+        start_share("workshop", "Ready! Open HOW TO UPLOAD.txt in the new window")
         return {"FINISHED"}
 
 
@@ -472,10 +494,14 @@ class GMB_PT_panel(bpy.types.Panel):
             wrapped(box, STATE["text"], "TIME" if JOB else "CHECKMARK")
         if STATE["error"]:
             wrapped(box, STATE["error"], "CANCEL")
+        if STATE.get("warn") and not JOB:
+            wrapped(box, STATE["warn"], "ERROR")
         if STATE["log"] and not JOB:
             box.operator("gmod_builder.log", icon="TEXT")
         layout.operator("gmod_builder.play", icon="GHOST_ENABLED")
         layout.operator("gmod_builder.share", icon="PACKAGE")
+        layout.prop(s, "editable")
+        layout.operator("gmod_builder.workshop", icon="WORLD")
         box = layout.box()
         box.label(text="Items any character can wear")
         for item, (title, _) in ITEMS.items():
@@ -484,7 +510,7 @@ class GMB_PT_panel(bpy.types.Panel):
             layout.prop(prefs(), "game")
 
 
-CLASSES = (GMB_Settings, GMB_Preferences, GMB_OT_ready, GMB_OT_attach, GMB_OT_detach, GMB_OT_build, GMB_OT_item, GMB_OT_play, GMB_OT_share, GMB_OT_log, GMB_PT_panel)
+CLASSES = (GMB_Settings, GMB_Preferences, GMB_OT_ready, GMB_OT_attach, GMB_OT_detach, GMB_OT_build, GMB_OT_item, GMB_OT_play, GMB_OT_share, GMB_OT_workshop, GMB_OT_log, GMB_PT_panel)
 
 
 def look_for_game():

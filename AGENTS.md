@@ -12,6 +12,7 @@ This project turns a MakeHuman (MPFB) person in Blender into a Garry's Mod playe
 | `addon/gmod_character_builder/make_person.py` | People: skeleton, weights, skin, textures, QC, Lua |
 | `addon/gmod_character_builder/make_dragon.py` | Double-size winged creature |
 | `addon/gmod_character_builder/make_angel.py`, `angel.lua` | Double-size angel with folding wings, swinging cloth and a hood; needs the pieces in `angelfoyer.blend` |
+| `addon/gmod_character_builder/share.py` | Zips for friends, cleaned `.blend` copies for modders, and Steam Workshop files |
 | `addon/gmod_character_builder/items/` | Items any character can wear in the game. The halo is the first |
 | `addon/gmod_character_builder/face.py` | Face Poser sliders for people |
 | `addon/gmod_character_builder/dragon_face.py` | Face Poser sliders and eyelids for the dragon |
