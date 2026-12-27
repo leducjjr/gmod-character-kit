@@ -15,7 +15,7 @@
 GitHub refuses files over 100 MB and warns above 50 MB. The clothing pack and starter characters are attached to a [Release](../../../releases) instead of being committed:
 
 ```
-gh release create v1.5.0 gmod_character_builder_1.5.0.zip xmodels_freak_pack.zip freak.blend freak_wanderer.blend dragon.blend ninja_mouse_mask.blend --title "Kit 1.5.0" --notes "What changed"
+gh release create v1.5.1 gmod_character_builder_1.5.0.zip xmodels_freak_pack.zip freak.blend freak_wanderer.blend dragon.blend ninja_mouse_mask.blend --title "Kit 1.5.1" --notes "What changed"
 ```
 
 Attach **all** the files to every new Release, even the ones that did not change, and wait for every upload to finish before publishing. The guide links to the newest Release, so a missing file becomes a broken link. The builder zip is a copy of `setup/gmod_character_builder.zip` with the version in its name.

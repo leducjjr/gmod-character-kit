@@ -1,6 +1,8 @@
 # What's new
 
-## December 26, 2026
+## Kit 1.5.1 (December 26, 2026)
+
+The Blender add-on is still version 1.5.0, so there is nothing to update in Blender. This release fixes the setup and the guide.
 
 - **RUN SETUP now installs the clothes and skins on a new PC.** It stopped with `AssetService has no attribute 'install_asset_pack_zip'`. If you saw that, get the kit again and run **RUN SETUP** once more. It keeps what is already installed.
 - The setup log no longer fills up with download progress.
