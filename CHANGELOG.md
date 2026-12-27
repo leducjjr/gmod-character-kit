@@ -1,5 +1,13 @@
 # What's new
 
+## Kit 1.10.1 (December 26, 2026)
+
+- **Three ways to share.** For friends: **Make a zip to share**, as before. For other modders: tick **Include the editable file** to add a copy of your .blend file, without your Windows name and folders. For all players: **Get ready for Workshop** makes the picture, the files and the upload steps for the Steam Workshop. You do the upload yourself.
+- The guide explains which one to choose.
+- Characters are built the same way as in 1.9.0. The upload step itself hasn't been tried yet, so tell us how it goes.
+
+**To update:** install the new `gmod_character_builder` zip in Blender, then restart Blender. Your character files don't need to change.
+
 ## Kit 1.9.0 (December 26, 2026)
 
 - **Meet Angelfoyer, an angel.** She is twice as tall as a player. Her wings fold on the ground and flap in the air, her robe swings, and her hood goes up and down. She has 31 Face Poser sliders. Open `angelfoyer.blend`, set **Make a** to **Angel** and build.

@@ -43,6 +43,7 @@ The guide is text, some pictures and a short script at the bottom that remembers
 - **Posable faces**: 30 sliders for the game's Face Poser for any MPFB person, 31 for the angel, and 17 for the dragon, including a roar.
 - **Angelfoyer**, a double-size angel with folding wings, a hood that goes up and down, and a robe that swings.
 - **A halo any character can wear**: one button adds it to the game. It works on players, ragdolls and NPCs.
+- **Three ways to share**: a zip for friends, a cleaned editable copy for other modders, and files ready for the Steam Workshop.
 - **Dark ink**: painted black shadows and an ink outline at one click.
 - **Extra pieces**: masks, armor and weapons that ride on one body part.
 - **Setup script** for a new PC, and a build test that runs without the game.

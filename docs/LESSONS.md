@@ -105,6 +105,9 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 
 - MakeHuman's core assets are CC0. Community packs vary, so check each one. CC-BY needs credit.
 - Daz content is for personal renders under its standard license. Keep it out of anything you share.
+- A `.blend` file holds the Windows user name in picture paths, export paths and the saved window layout. `clean_blend()` in `share.py` removes them. Whatever is left in a `Users\name` path is replaced with the same number of `x` characters, because a different length breaks the file. **[real PC]**
+- **Blender writes the full path of the `.blend` into every picture it renders**, as a hidden note, user name included. Turn off every `render.use_stamp_...` setting and remove the notes before sharing a render. See `without_notes()` in `share.py`. **[real PC]**
+- The Steam Workshop wants a 512x512 baseline JPEG with 4:2:0 color. Blender's own JPEG at quality 90 is exactly that. `gmad.exe` and `gmpublish.exe` come with the game. **[real PC]** Uploading with `gmpublish.exe` has not been tried yet. **[unsure]**
 - Do not copy characters, logos or a tattoo artist's work. Describe the *style* you want and make something new.
 - Record every asset in `ASSETS.csv`. The builder does this by itself. "CHECK" means nobody has confirmed the license.
 
