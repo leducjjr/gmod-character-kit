@@ -113,4 +113,5 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 
 - Test against the MPFB that **Blender downloads** from extensions.blender.org, not only the newest code on GitHub. Both can say 2.0.18 and still have different functions. Our setup used `AssetService.install_asset_pack_zip`, which the published version does not have yet. The script now unpacks asset packs itself. **[real PC]**
 - Keep one chat for setup questions and start a new one for each character. Each new chat reads the person's instructions and this file, so nothing has to be explained twice. **[real PC]**
+- Prompts hold the folders of one PC. If the folders in a prompt don't exist, the person probably copied it from another PC. Stop, say so, and ask which PC to use. **[real PC]**
 - `extension install` prints thousands of `PROGRESS` lines. Filter them, or the useful part of the log is lost.

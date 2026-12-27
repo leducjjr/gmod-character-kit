@@ -5,6 +5,7 @@ I'm making a character for Garry's Mod with the GMod Character Kit. If you don't
 - C:\Users\[my Windows name]\GModModels (read and write)
 - C:\Program Files (x86)\Steam\steamapps\common\GarrysMod (read only)
 - C:\Users\[my Windows name]\AppData\Roaming\Blender Foundation\Blender\5.3\extensions\.user\blender_org\mpfb\data (read only)
+If these folders don't exist on this computer, I may have copied this prompt from another PC. Tell me, find the right ones, and check with me before you make anything.
 
 Then read these two files in GModModels and follow them:
 1. My instructions: the newest file whose name starts with my_claude_prompt

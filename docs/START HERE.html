@@ -140,7 +140,8 @@ Give me a short list of what works and what is missing. Then ask me what charact
 <p><b>Do this once, for your main chat:</b></p>
 <ol class="steps"><li><label><input type="checkbox" data-k="s38"><span>Find the chat where you pasted your first prompt in the list on the left. Click the <b>three dots</b> beside its name and choose <b>Rename</b>. Call it something like <b>GMod setup and questions</b>.</span></label></li><li><label><input type="checkbox" data-k="s39"><span>Open the three dots again and choose <b>Pin</b>, so it is always easy to find.</span></label></li></ol>
 <p><b>Then, for every new character:</b></p>
-<ol class="steps"><li><label><input type="checkbox" data-k="s40"><span>Start a new chat in Claude Desktop, with Blender open.</span></label></li><li><label><input type="checkbox" data-k="s41"><span>Open <code>new_character_prompt.txt</code> in your <a href="#folder">GModModels folder</a>. Press <kbd>Ctrl</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>+<kbd>C</kbd>.</span></label></li><li><label><input type="checkbox" data-k="s42"><span>Click the message box in Claude and press <kbd>Ctrl</kbd>+<kbd>V</kbd>. <b>Don't send it yet.</b></span></label></li><li><label><input type="checkbox" data-k="s43"><span>Change the two lines at the top: the character's name, and what you want. Not sure what you want? Write <b>ask me questions</b>.</span></label></li><li><label><input type="checkbox" data-k="s44"><span>Send it. Then rename the chat after your character.</span></label></li></ol>
+<ol class="steps"><li><label><input type="checkbox" data-k="s40"><span>Start a new chat in Claude Desktop, with Blender open.</span></label></li><li><label><input type="checkbox" data-k="s41"><span>Open <code>new_character_prompt.txt</code> in your <a href="#folder">GModModels folder</a>. Press <kbd>Ctrl</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>+<kbd>C</kbd>.</span></label></li><li><label><input type="checkbox" data-k="s42"><span>Click the message box in Claude and press <kbd>Ctrl</kbd>+<kbd>V</kbd>. <b>Don't send it yet.</b></span></label></li><li><label><input type="checkbox" data-k="s43"><span>Change the two lines at the top: the character's name, and what you want. Not sure what you want? Write <b>ask me questions</b>.</span></label></li><li><label><input type="checkbox" data-k="s44"><span>Send it. Claude names the chat by itself once it starts. If you don't like the name, click the three dots beside it and choose <b>Rename</b>.</span></label></li></ol>
+<div class="note"><b>Each PC needs its own prompt.</b> The file has that PC's folders in it. If you use a prompt from another PC, Claude can't find your folders. On a second PC, run <b>CHECK SETUP.cmd</b> there and answer <b>Y</b>, and it makes the right one.</div>
 <p>For example, the top of a finished prompt can look like this. Leave everything below it as it is.</p>
 <div class="copy"><button type="button" data-copy="example">Copy</button><pre id="example">CHARACTER NAME: Angelfoyer
 WHAT I WANT: Please create a character that:
@@ -149,7 +150,7 @@ WHAT I WANT: Please create a character that:
 - is blue and white overall
 - has a sad, melancholy expression and a posable face
 - is twice the height of a grown man</pre></div>
-<p class="see"><b>You should see:</b> Claude asks for your folders, lists what works, and makes a new folder for your character.</p>
+<p class="see"><b>You should see:</b> Claude asks for your folders, lists what works, and makes a new folder for your character. When a box asks to allow the folders, check that they are the right ones, then click <b>Allow for this session</b>.</p>
 <p>To change a character later, go back to its own chat. Claude still has the whole story there.</p>
 <details><summary>No new_character_prompt.txt in your folder? Copy it from here</summary><p>Run <b>CHECK SETUP.cmd</b> from the newest kit and answer <b>Y</b> to the prompt question, and it makes the file for you. Or copy this and fill in the parts in [square brackets].</p><div class="copy"><button type="button" data-copy="newchar">Copy</button><pre id="newchar">CHARACTER NAME: [type the name here]
 WHAT I WANT: [describe the character, or write &quot;ask me questions&quot;]
@@ -158,6 +159,7 @@ I&#x27;m making a character for Garry&#x27;s Mod with the GMod Character Kit. If
 - C:\Users\[my Windows name]\GModModels (read and write)
 - C:\Program Files (x86)\Steam\steamapps\common\GarrysMod (read only)
 - C:\Users\[my Windows name]\AppData\Roaming\Blender Foundation\Blender\5.3\extensions\.user\blender_org\mpfb\data (read only)
+If these folders don&#x27;t exist on this computer, I may have copied this prompt from another PC. Tell me, find the right ones, and check with me before you make anything.
 
 Then read these two files in GModModels and follow them:
 1. My instructions: the newest file whose name starts with my_claude_prompt

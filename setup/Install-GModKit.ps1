@@ -355,6 +355,20 @@ function Install-BlenderParts {
 
 # ------------------------------------------------------------ your folder
 
+# Help files must match the kit. An older one is moved into docs\old, never deleted.
+function Copy-HelpFile([string]$Source, [string]$Folder) {
+    $name = Split-Path $Source -Leaf
+    $target = Join-Path $Folder $name
+    if (-not (Test-Path -LiteralPath $target)) { return Copy-IfNew $Source $Folder }
+    if ((Get-FileHash -LiteralPath $Source).Hash -eq (Get-FileHash -LiteralPath $target).Hash) { return "up to date: $name" }
+    $old = Join-Path $Folder 'old'
+    New-Item -ItemType Directory -Path $old -Force | Out-Null
+    $stamp = '{0}_{1}' -f (Get-Date -Format 'yyyy-MM-dd_HHmmss'), $name
+    Move-Item -LiteralPath $target -Destination (Join-Path $old $stamp) -ErrorAction Stop
+    Copy-Item -LiteralPath $Source -Destination $target -ErrorAction Stop
+    "updated $name (the older one is in docs\old)"
+}
+
 function Initialize-Folder {
     Write-Step 'Your GModModels folder'
     if ($CheckOnly) {
@@ -374,7 +388,7 @@ function Initialize-Folder {
     }
     $docs = Join-Path $Kit 'docs'
     if (Test-Path -LiteralPath $docs) {
-        foreach ($file in Get-ChildItem -LiteralPath $docs -File) { Write-Host "  $(Copy-IfNew $file.FullName (Join-Path $Models 'docs'))" }
+        foreach ($file in Get-ChildItem -LiteralPath $docs -File) { Write-Host "  $(Copy-HelpFile $file.FullName (Join-Path $Models 'docs'))" }
     }
     Add-Result 'GModModels folder' 'READY' $Models
 }
