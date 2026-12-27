@@ -43,6 +43,10 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 - `.vtf` files are written directly with numpy (DXT1, DXT5, BGR888), so no extra texture tool is needed. **[game]**
 - Gold, silver and leather looks need `$phong` and `$envmap`, and shine needs a normal map. If something should look matte, leave these out.
 - Thin cloth doesn't need a Solidify modifier, because `$nocull` shows both sides. Solidify doubled a hood and pushed the character over the triangle limit. **[test]**
+- Under a skirt that swings open, deleted skin shows as a gap. Give the character thin leggings from the waist to just above the knee, and delete only the skin they fully cover. Let the two overlap by a few units. See `add_leggings()` in `make_angel.py`. **[game]**
+- For clothing that goes on and off, use a `$bodygroup` with one mesh per choice. One Lua command and one right-click option can switch it for players and ragdolls. The angel's hood works this way (from builder 1.8.0). **[test]**
+- If Lua leaves its own body behind when a player dies, copy the bodygroup choice to it, or the clothing jumps back to the first choice. **[test]**
+- Skirts, sleeves and capes can swing with `$jigglebone`. Give the cloth its own bones, and keep part of its weight on the body so it still follows the legs. See `swing_weights()` and `swing_text()` in `make_angel.py`. **[test]**
 
 ## 4. Faces that Face Poser can move
 
@@ -115,7 +119,7 @@ Crowbar is not needed for this route: it is a window around the same `studiomdl.
 
 - Colour pickers for hair, eyes and cloth in the GMod tab.
 - An NPC version that fights or follows.
-- Cloth that swings, using jiggle bones. Coats are stiff today.
+- Swinging cloth for people. The angel's robe has it, but coats on people are still stiff.
 - Close-up spawn icons.
 
 ## Add-on items (halo)
